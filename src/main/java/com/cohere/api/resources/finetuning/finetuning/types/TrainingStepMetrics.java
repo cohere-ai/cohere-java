@@ -103,7 +103,6 @@ public final class TrainingStepMetrics {
 
         private Optional<Map<String, Double>> metrics = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -159,6 +158,16 @@ public final class TrainingStepMetrics {
 
         public TrainingStepMetrics build() {
             return new TrainingStepMetrics(createdAt, stepNumber, metrics, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("created_at")
+                    || key.equalsIgnoreCase("step_number")
+                    || key.equalsIgnoreCase("metrics")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

@@ -108,7 +108,6 @@ public final class ImageUrl {
 
         private Optional<ImageUrlDetail> detail = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -121,7 +120,6 @@ public final class ImageUrl {
         }
 
         /**
-         * <p>URL of an image. Can be either a base64 data URI or a web URL.</p>
          * <p>URL of an image. Can be either a base64 data URI or a web URL.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -155,6 +153,14 @@ public final class ImageUrl {
         @java.lang.Override
         public ImageUrl build() {
             return new ImageUrl(url, detail, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("url") || key.equalsIgnoreCase("detail")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

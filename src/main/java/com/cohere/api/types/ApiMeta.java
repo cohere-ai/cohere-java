@@ -121,7 +121,6 @@ public final class ApiMeta {
 
         private Optional<List<String>> warnings = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -195,6 +194,18 @@ public final class ApiMeta {
 
         public ApiMeta build() {
             return new ApiMeta(apiVersion, billedUnits, tokens, cachedTokens, warnings, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("api_version")
+                    || key.equalsIgnoreCase("billed_units")
+                    || key.equalsIgnoreCase("tokens")
+                    || key.equalsIgnoreCase("cached_tokens")
+                    || key.equalsIgnoreCase("warnings")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

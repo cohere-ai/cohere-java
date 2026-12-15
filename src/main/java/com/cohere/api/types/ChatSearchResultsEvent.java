@@ -87,7 +87,6 @@ public final class ChatSearchResultsEvent implements IChatStreamEvent {
 
         private Optional<List<Map<String, String>>> documents = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -128,6 +127,14 @@ public final class ChatSearchResultsEvent implements IChatStreamEvent {
 
         public ChatSearchResultsEvent build() {
             return new ChatSearchResultsEvent(searchResults, documents, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("search_results") || key.equalsIgnoreCase("documents")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

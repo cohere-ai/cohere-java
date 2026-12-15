@@ -7,15 +7,15 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class EmbedInputType {
+    public static final EmbedInputType CLUSTERING = new EmbedInputType(Value.CLUSTERING, "clustering");
+
     public static final EmbedInputType SEARCH_QUERY = new EmbedInputType(Value.SEARCH_QUERY, "search_query");
 
     public static final EmbedInputType SEARCH_DOCUMENT = new EmbedInputType(Value.SEARCH_DOCUMENT, "search_document");
 
-    public static final EmbedInputType CLUSTERING = new EmbedInputType(Value.CLUSTERING, "clustering");
+    public static final EmbedInputType CLASSIFICATION = new EmbedInputType(Value.CLASSIFICATION, "classification");
 
     public static final EmbedInputType IMAGE = new EmbedInputType(Value.IMAGE, "image");
-
-    public static final EmbedInputType CLASSIFICATION = new EmbedInputType(Value.CLASSIFICATION, "classification");
 
     private final Value value;
 
@@ -49,16 +49,16 @@ public final class EmbedInputType {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
+            case CLUSTERING:
+                return visitor.visitClustering();
             case SEARCH_QUERY:
                 return visitor.visitSearchQuery();
             case SEARCH_DOCUMENT:
                 return visitor.visitSearchDocument();
-            case CLUSTERING:
-                return visitor.visitClustering();
-            case IMAGE:
-                return visitor.visitImage();
             case CLASSIFICATION:
                 return visitor.visitClassification();
+            case IMAGE:
+                return visitor.visitImage();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -68,16 +68,16 @@ public final class EmbedInputType {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static EmbedInputType valueOf(String value) {
         switch (value) {
+            case "clustering":
+                return CLUSTERING;
             case "search_query":
                 return SEARCH_QUERY;
             case "search_document":
                 return SEARCH_DOCUMENT;
-            case "clustering":
-                return CLUSTERING;
-            case "image":
-                return IMAGE;
             case "classification":
                 return CLASSIFICATION;
+            case "image":
+                return IMAGE;
             default:
                 return new EmbedInputType(Value.UNKNOWN, value);
         }

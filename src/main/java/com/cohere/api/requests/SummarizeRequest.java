@@ -84,7 +84,7 @@ public final class SummarizeRequest {
     }
 
     /**
-     * @return The identifier of the model to generate the summary with. Currently available models are <code>command</code> (default), <code>command-nightly</code> (experimental), <code>command-light</code>, and <code>command-light-nightly</code> (experimental). Smaller, &quot;light&quot; models are faster, while larger models will perform better.
+     * @return The identifier of the model to generate the summary with. See the available <a href="https://docs.cohere.com/docs/models">Cohere models</a>. Smaller, &quot;light&quot; models are faster, while larger models will perform better.
      */
     @JsonProperty("model")
     public Optional<String> getModel() {
@@ -188,7 +188,7 @@ public final class SummarizeRequest {
         _FinalStage format(SummarizeRequestFormat format);
 
         /**
-         * <p>The identifier of the model to generate the summary with. Currently available models are <code>command</code> (default), <code>command-nightly</code> (experimental), <code>command-light</code>, and <code>command-light-nightly</code> (experimental). Smaller, &quot;light&quot; models are faster, while larger models will perform better.</p>
+         * <p>The identifier of the model to generate the summary with. See the available <a href="https://docs.cohere.com/docs/models">Cohere models</a>. Smaller, &quot;light&quot; models are faster, while larger models will perform better.</p>
          */
         _FinalStage model(Optional<String> model);
 
@@ -232,7 +232,6 @@ public final class SummarizeRequest {
 
         private Optional<SummarizeRequestLength> length = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -250,7 +249,6 @@ public final class SummarizeRequest {
         }
 
         /**
-         * <p>The text to generate a summary for. Can be up to 100,000 characters long. Currently the only supported language is English.</p>
          * <p>The text to generate a summary for. Can be up to 100,000 characters long. Currently the only supported language is English.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -322,7 +320,7 @@ public final class SummarizeRequest {
         }
 
         /**
-         * <p>The identifier of the model to generate the summary with. Currently available models are <code>command</code> (default), <code>command-nightly</code> (experimental), <code>command-light</code>, and <code>command-light-nightly</code> (experimental). Smaller, &quot;light&quot; models are faster, while larger models will perform better.</p>
+         * <p>The identifier of the model to generate the summary with. See the available <a href="https://docs.cohere.com/docs/models">Cohere models</a>. Smaller, &quot;light&quot; models are faster, while larger models will perform better.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -332,7 +330,7 @@ public final class SummarizeRequest {
         }
 
         /**
-         * <p>The identifier of the model to generate the summary with. Currently available models are <code>command</code> (default), <code>command-nightly</code> (experimental), <code>command-light</code>, and <code>command-light-nightly</code> (experimental). Smaller, &quot;light&quot; models are faster, while larger models will perform better.</p>
+         * <p>The identifier of the model to generate the summary with. See the available <a href="https://docs.cohere.com/docs/models">Cohere models</a>. Smaller, &quot;light&quot; models are faster, while larger models will perform better.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "model", nulls = Nulls.SKIP)
@@ -385,6 +383,20 @@ public final class SummarizeRequest {
         public SummarizeRequest build() {
             return new SummarizeRequest(
                     text, length, format, model, extractiveness, temperature, additionalCommand, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("text")
+                    || key.equalsIgnoreCase("length")
+                    || key.equalsIgnoreCase("format")
+                    || key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("extractiveness")
+                    || key.equalsIgnoreCase("temperature")
+                    || key.equalsIgnoreCase("additional_command")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

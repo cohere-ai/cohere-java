@@ -106,7 +106,6 @@ public final class ToolMessageV2 {
 
         private ToolMessageV2Content content;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -120,7 +119,6 @@ public final class ToolMessageV2 {
 
         /**
          * <p>The id of the associated tool call that has provided the given content</p>
-         * <p>The id of the associated tool call that has provided the given content</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -131,7 +129,6 @@ public final class ToolMessageV2 {
         }
 
         /**
-         * <p>Outputs from a tool. The content should formatted as a JSON object string, or a list of tool content blocks</p>
          * <p>Outputs from a tool. The content should formatted as a JSON object string, or a list of tool content blocks</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -145,6 +142,14 @@ public final class ToolMessageV2 {
         @java.lang.Override
         public ToolMessageV2 build() {
             return new ToolMessageV2(toolCallId, content, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("tool_call_id") || key.equalsIgnoreCase("content")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -102,7 +102,6 @@ public final class DetokenizeResponse {
 
         private Optional<ApiMeta> meta = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -115,7 +114,6 @@ public final class DetokenizeResponse {
         }
 
         /**
-         * <p>A string representing the list of tokens.</p>
          * <p>A string representing the list of tokens.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -142,6 +140,14 @@ public final class DetokenizeResponse {
         @java.lang.Override
         public DetokenizeResponse build() {
             return new DetokenizeResponse(text, meta, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("text") || key.equalsIgnoreCase("meta")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

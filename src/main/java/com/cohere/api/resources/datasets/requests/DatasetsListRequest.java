@@ -7,9 +7,9 @@ import com.cohere.api.core.ObjectMappers;
 import com.cohere.api.types.DatasetValidationStatus;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -56,7 +56,7 @@ public final class DatasetsListRequest {
     /**
      * @return optional filter by dataset type
      */
-    @JsonIgnore
+    @JsonProperty("datasetType")
     public Optional<String> getDatasetType() {
         return datasetType;
     }
@@ -64,7 +64,7 @@ public final class DatasetsListRequest {
     /**
      * @return optional filter before a date
      */
-    @JsonIgnore
+    @JsonProperty("before")
     public Optional<OffsetDateTime> getBefore() {
         return before;
     }
@@ -72,7 +72,7 @@ public final class DatasetsListRequest {
     /**
      * @return optional filter after a date
      */
-    @JsonIgnore
+    @JsonProperty("after")
     public Optional<OffsetDateTime> getAfter() {
         return after;
     }
@@ -80,7 +80,7 @@ public final class DatasetsListRequest {
     /**
      * @return optional limit to number of results
      */
-    @JsonIgnore
+    @JsonProperty("limit")
     public Optional<Double> getLimit() {
         return limit;
     }
@@ -88,7 +88,7 @@ public final class DatasetsListRequest {
     /**
      * @return optional offset to start of results
      */
-    @JsonIgnore
+    @JsonProperty("offset")
     public Optional<Double> getOffset() {
         return offset;
     }
@@ -96,7 +96,7 @@ public final class DatasetsListRequest {
     /**
      * @return optional filter by validation status
      */
-    @JsonIgnore
+    @JsonProperty("validationStatus")
     public Optional<DatasetValidationStatus> getValidationStatus() {
         return validationStatus;
     }
@@ -149,7 +149,6 @@ public final class DatasetsListRequest {
 
         private Optional<DatasetValidationStatus> validationStatus = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -251,6 +250,19 @@ public final class DatasetsListRequest {
         public DatasetsListRequest build() {
             return new DatasetsListRequest(
                     datasetType, before, after, limit, offset, validationStatus, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("datasetType")
+                    || key.equalsIgnoreCase("before")
+                    || key.equalsIgnoreCase("after")
+                    || key.equalsIgnoreCase("limit")
+                    || key.equalsIgnoreCase("offset")
+                    || key.equalsIgnoreCase("validationStatus")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

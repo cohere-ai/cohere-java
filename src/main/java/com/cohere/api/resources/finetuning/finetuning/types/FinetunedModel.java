@@ -299,7 +299,6 @@ public final class FinetunedModel {
 
         private Optional<String> id = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -321,7 +320,6 @@ public final class FinetunedModel {
 
         /**
          * <p>FinetunedModel name (e.g. <code>foobar</code>).</p>
-         * <p>FinetunedModel name (e.g. <code>foobar</code>).</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -332,7 +330,6 @@ public final class FinetunedModel {
         }
 
         /**
-         * <p>FinetunedModel settings such as dataset, hyperparameters...</p>
          * <p>FinetunedModel settings such as dataset, hyperparameters...</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -517,6 +514,23 @@ public final class FinetunedModel {
                     completedAt,
                     lastUsed,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("creator_id")
+                    || key.equalsIgnoreCase("organization_id")
+                    || key.equalsIgnoreCase("settings")
+                    || key.equalsIgnoreCase("status")
+                    || key.equalsIgnoreCase("created_at")
+                    || key.equalsIgnoreCase("updated_at")
+                    || key.equalsIgnoreCase("completed_at")
+                    || key.equalsIgnoreCase("last_used")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

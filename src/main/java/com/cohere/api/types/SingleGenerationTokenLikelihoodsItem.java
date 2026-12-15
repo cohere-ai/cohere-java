@@ -96,7 +96,6 @@ public final class SingleGenerationTokenLikelihoodsItem {
 
         private double likelihood;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -125,6 +124,14 @@ public final class SingleGenerationTokenLikelihoodsItem {
         @java.lang.Override
         public SingleGenerationTokenLikelihoodsItem build() {
             return new SingleGenerationTokenLikelihoodsItem(token, likelihood, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("token") || key.equalsIgnoreCase("likelihood")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

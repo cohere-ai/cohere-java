@@ -4,20 +4,21 @@
 package com.cohere.api.errors;
 
 import com.cohere.api.core.CohereApiException;
+import com.cohere.api.types.InvalidTokenErrorBody;
 import okhttp3.Response;
 
 public final class GatewayTimeoutError extends CohereApiException {
     /**
      * The body of the response that triggered the exception.
      */
-    private final Object body;
+    private final InvalidTokenErrorBody body;
 
-    public GatewayTimeoutError(Object body) {
+    public GatewayTimeoutError(InvalidTokenErrorBody body) {
         super("GatewayTimeoutError", 504, body);
         this.body = body;
     }
 
-    public GatewayTimeoutError(Object body, Response rawResponse) {
+    public GatewayTimeoutError(InvalidTokenErrorBody body, Response rawResponse) {
         super("GatewayTimeoutError", 504, body, rawResponse);
         this.body = body;
     }
@@ -26,7 +27,7 @@ public final class GatewayTimeoutError extends CohereApiException {
      * @return the body
      */
     @java.lang.Override
-    public Object body() {
+    public InvalidTokenErrorBody body() {
         return this.body;
     }
 }

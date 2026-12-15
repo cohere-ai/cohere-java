@@ -130,7 +130,6 @@ public final class GetModelResponseSamplingDefaults {
 
         private Optional<Integer> maxTokensPerDoc = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -214,6 +213,19 @@ public final class GetModelResponseSamplingDefaults {
         public GetModelResponseSamplingDefaults build() {
             return new GetModelResponseSamplingDefaults(
                     temperature, k, p, frequencyPenalty, presencePenalty, maxTokensPerDoc, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("temperature")
+                    || key.equalsIgnoreCase("k")
+                    || key.equalsIgnoreCase("p")
+                    || key.equalsIgnoreCase("frequency_penalty")
+                    || key.equalsIgnoreCase("presence_penalty")
+                    || key.equalsIgnoreCase("max_tokens_per_doc")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

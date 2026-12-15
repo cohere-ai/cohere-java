@@ -108,7 +108,6 @@ public final class ParseDocument {
     public static final class Builder implements ImageUrlStage, _FinalStage {
         private String imageUrl;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -120,14 +119,6 @@ public final class ParseDocument {
         }
 
         /**
-         * <p>Image URL or base64 data URI to parse.</p>
-         * <p>Limits:</p>
-         * <ul>
-         * <li>Maximum file size: 20 MB (compressed upload, download, or decoded
-         * data-URI payload)</li>
-         * <li>Maximum decoded size: 50 megapixels or 200 MB decompressed
-         * (whichever is exceeded first)</li>
-         * </ul>
          * <p>Image URL or base64 data URI to parse.</p>
          * <p>Limits:</p>
          * <ul>
@@ -148,6 +139,14 @@ public final class ParseDocument {
         @java.lang.Override
         public ParseDocument build() {
             return new ParseDocument(imageUrl, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("type") || key.equalsIgnoreCase("image_url")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

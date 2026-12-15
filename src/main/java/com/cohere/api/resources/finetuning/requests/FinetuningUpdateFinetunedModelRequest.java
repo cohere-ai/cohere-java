@@ -109,7 +109,6 @@ public final class FinetuningUpdateFinetunedModelRequest {
 
         private Settings settings;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -123,7 +122,6 @@ public final class FinetuningUpdateFinetunedModelRequest {
 
         /**
          * <p>FinetunedModel name (e.g. <code>foobar</code>).</p>
-         * <p>FinetunedModel name (e.g. <code>foobar</code>).</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -134,7 +132,6 @@ public final class FinetuningUpdateFinetunedModelRequest {
         }
 
         /**
-         * <p>FinetunedModel settings such as dataset, hyperparameters...</p>
          * <p>FinetunedModel settings such as dataset, hyperparameters...</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -148,6 +145,14 @@ public final class FinetuningUpdateFinetunedModelRequest {
         @java.lang.Override
         public FinetuningUpdateFinetunedModelRequest build() {
             return new FinetuningUpdateFinetunedModelRequest(name, settings, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("name") || key.equalsIgnoreCase("settings")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

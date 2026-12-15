@@ -177,7 +177,6 @@ public final class ChatSearchResult {
 
         private Optional<ChatSearchQuery> searchQuery = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -193,7 +192,6 @@ public final class ChatSearchResult {
         }
 
         /**
-         * <p>The connector from which this result comes from.</p>
          * <p>The connector from which this result comes from.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -296,6 +294,18 @@ public final class ChatSearchResult {
         public ChatSearchResult build() {
             return new ChatSearchResult(
                     searchQuery, connector, documentIds, errorMessage, continueOnFailure, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("search_query")
+                    || key.equalsIgnoreCase("connector")
+                    || key.equalsIgnoreCase("document_ids")
+                    || key.equalsIgnoreCase("error_message")
+                    || key.equalsIgnoreCase("continue_on_failure")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

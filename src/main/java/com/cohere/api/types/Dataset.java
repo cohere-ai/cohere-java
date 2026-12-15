@@ -363,7 +363,6 @@ public final class Dataset {
 
         private Optional<String> validationError = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -389,7 +388,6 @@ public final class Dataset {
 
         /**
          * <p>The dataset ID</p>
-         * <p>The dataset ID</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -400,7 +398,6 @@ public final class Dataset {
         }
 
         /**
-         * <p>The name of the dataset</p>
          * <p>The name of the dataset</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -413,7 +410,6 @@ public final class Dataset {
 
         /**
          * <p>The creation date</p>
-         * <p>The creation date</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -424,7 +420,6 @@ public final class Dataset {
         }
 
         /**
-         * <p>The last update date</p>
          * <p>The last update date</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -599,6 +594,27 @@ public final class Dataset {
                     parseInfo,
                     metrics,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("created_at")
+                    || key.equalsIgnoreCase("updated_at")
+                    || key.equalsIgnoreCase("dataset_type")
+                    || key.equalsIgnoreCase("validation_status")
+                    || key.equalsIgnoreCase("validation_error")
+                    || key.equalsIgnoreCase("schema")
+                    || key.equalsIgnoreCase("required_fields")
+                    || key.equalsIgnoreCase("preserve_fields")
+                    || key.equalsIgnoreCase("dataset_parts")
+                    || key.equalsIgnoreCase("validation_warnings")
+                    || key.equalsIgnoreCase("parse_info")
+                    || key.equalsIgnoreCase("metrics")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

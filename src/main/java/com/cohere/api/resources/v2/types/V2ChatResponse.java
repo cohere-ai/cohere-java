@@ -159,7 +159,6 @@ public final class V2ChatResponse {
 
         private Optional<Usage> usage = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -175,7 +174,6 @@ public final class V2ChatResponse {
         }
 
         /**
-         * <p>Unique identifier for the generated reply. Useful for submitting feedback.</p>
          * <p>Unique identifier for the generated reply. Useful for submitting feedback.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -229,6 +227,18 @@ public final class V2ChatResponse {
         @java.lang.Override
         public V2ChatResponse build() {
             return new V2ChatResponse(id, finishReason, message, usage, logprobs, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("finish_reason")
+                    || key.equalsIgnoreCase("message")
+                    || key.equalsIgnoreCase("usage")
+                    || key.equalsIgnoreCase("logprobs")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

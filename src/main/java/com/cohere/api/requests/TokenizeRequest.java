@@ -106,7 +106,6 @@ public final class TokenizeRequest {
 
         private String model;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -120,7 +119,6 @@ public final class TokenizeRequest {
 
         /**
          * <p>The string to be tokenized, the minimum text length is 1 character, and the maximum text length is 65536 characters.</p>
-         * <p>The string to be tokenized, the minimum text length is 1 character, and the maximum text length is 65536 characters.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -131,7 +129,6 @@ public final class TokenizeRequest {
         }
 
         /**
-         * <p>The input will be tokenized by the tokenizer that is used by this model.</p>
          * <p>The input will be tokenized by the tokenizer that is used by this model.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -145,6 +142,14 @@ public final class TokenizeRequest {
         @java.lang.Override
         public TokenizeRequest build() {
             return new TokenizeRequest(text, model, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("text") || key.equalsIgnoreCase("model")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -7,9 +7,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class ChatCitationType {
-    public static final ChatCitationType PLAN = new ChatCitationType(Value.PLAN, "PLAN");
-
     public static final ChatCitationType TEXT_CONTENT = new ChatCitationType(Value.TEXT_CONTENT, "TEXT_CONTENT");
+
+    public static final ChatCitationType PLAN = new ChatCitationType(Value.PLAN, "PLAN");
 
     private final Value value;
 
@@ -43,10 +43,10 @@ public final class ChatCitationType {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case PLAN:
-                return visitor.visitPlan();
             case TEXT_CONTENT:
                 return visitor.visitTextContent();
+            case PLAN:
+                return visitor.visitPlan();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -56,10 +56,10 @@ public final class ChatCitationType {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static ChatCitationType valueOf(String value) {
         switch (value) {
-            case "PLAN":
-                return PLAN;
             case "TEXT_CONTENT":
                 return TEXT_CONTENT;
+            case "PLAN":
+                return PLAN;
             default:
                 return new ChatCitationType(Value.UNKNOWN, value);
         }

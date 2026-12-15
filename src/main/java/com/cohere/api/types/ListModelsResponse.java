@@ -83,7 +83,6 @@ public final class ListModelsResponse {
 
         private Optional<String> nextPageToken = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -131,6 +130,14 @@ public final class ListModelsResponse {
 
         public ListModelsResponse build() {
             return new ListModelsResponse(models, nextPageToken, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("models") || key.equalsIgnoreCase("next_page_token")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

@@ -117,7 +117,6 @@ public final class ToolCallDelta {
 
         private Optional<String> text = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -188,6 +187,17 @@ public final class ToolCallDelta {
 
         public ToolCallDelta build() {
             return new ToolCallDelta(name, index, parameters, text, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("index")
+                    || key.equalsIgnoreCase("parameters")
+                    || key.equalsIgnoreCase("text")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

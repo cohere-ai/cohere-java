@@ -81,7 +81,6 @@ public final class DatasetsGetResponse {
     public static final class Builder implements DatasetStage, _FinalStage {
         private Dataset dataset;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -102,6 +101,14 @@ public final class DatasetsGetResponse {
         @java.lang.Override
         public DatasetsGetResponse build() {
             return new DatasetsGetResponse(dataset, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("dataset")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

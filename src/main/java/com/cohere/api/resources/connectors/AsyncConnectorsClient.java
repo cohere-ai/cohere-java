@@ -4,6 +4,7 @@
 package com.cohere.api.resources.connectors;
 
 import com.cohere.api.core.ClientOptions;
+import com.cohere.api.core.CohereHttpResponse;
 import com.cohere.api.core.RequestOptions;
 import com.cohere.api.resources.connectors.requests.ConnectorsListRequest;
 import com.cohere.api.resources.connectors.requests.ConnectorsOAuthAuthorizeRequest;
@@ -38,21 +39,42 @@ public class AsyncConnectorsClient {
      * Returns a list of connectors ordered by descending creation date (newer first). See <a href="https://docs.cohere.com/docs/managing-your-connector">'Managing your Connector'</a> for more information.
      */
     public CompletableFuture<ListConnectorsResponse> list() {
-        return this.rawClient.list().thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListConnectorsResponse>> rawFuture = this.rawClient.list();
+        CompletableFuture<ListConnectorsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Returns a list of connectors ordered by descending creation date (newer first). See <a href="https://docs.cohere.com/docs/managing-your-connector">'Managing your Connector'</a> for more information.
      */
     public CompletableFuture<ListConnectorsResponse> list(RequestOptions requestOptions) {
-        return this.rawClient.list(requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListConnectorsResponse>> rawFuture = this.rawClient.list(requestOptions);
+        CompletableFuture<ListConnectorsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Returns a list of connectors ordered by descending creation date (newer first). See <a href="https://docs.cohere.com/docs/managing-your-connector">'Managing your Connector'</a> for more information.
      */
     public CompletableFuture<ListConnectorsResponse> list(ConnectorsListRequest request) {
-        return this.rawClient.list(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListConnectorsResponse>> rawFuture = this.rawClient.list(request);
+        CompletableFuture<ListConnectorsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -60,14 +82,29 @@ public class AsyncConnectorsClient {
      */
     public CompletableFuture<ListConnectorsResponse> list(
             ConnectorsListRequest request, RequestOptions requestOptions) {
-        return this.rawClient.list(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListConnectorsResponse>> rawFuture =
+                this.rawClient.list(request, requestOptions);
+        CompletableFuture<ListConnectorsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Creates a new connector. The connector is tested during registration and will cancel registration when the test is unsuccessful. See <a href="https://docs.cohere.com/v1/docs/creating-and-deploying-a-connector">'Creating and Deploying a Connector'</a> for more information.
      */
     public CompletableFuture<CreateConnectorResponse> create(CreateConnectorRequest request) {
-        return this.rawClient.create(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<CreateConnectorResponse>> rawFuture = this.rawClient.create(request);
+        CompletableFuture<CreateConnectorResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -75,56 +112,115 @@ public class AsyncConnectorsClient {
      */
     public CompletableFuture<CreateConnectorResponse> create(
             CreateConnectorRequest request, RequestOptions requestOptions) {
-        return this.rawClient.create(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<CreateConnectorResponse>> rawFuture =
+                this.rawClient.create(request, requestOptions);
+        CompletableFuture<CreateConnectorResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Retrieve a connector by ID. See <a href="https://docs.cohere.com/docs/connectors">'Connectors'</a> for more information.
      */
     public CompletableFuture<GetConnectorResponse> get(String id) {
-        return this.rawClient.get(id).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<GetConnectorResponse>> rawFuture = this.rawClient.get(id);
+        CompletableFuture<GetConnectorResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Retrieve a connector by ID. See <a href="https://docs.cohere.com/docs/connectors">'Connectors'</a> for more information.
      */
     public CompletableFuture<GetConnectorResponse> get(String id, RequestOptions requestOptions) {
-        return this.rawClient.get(id, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<GetConnectorResponse>> rawFuture = this.rawClient.get(id, requestOptions);
+        CompletableFuture<GetConnectorResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Delete a connector by ID. See <a href="https://docs.cohere.com/docs/connectors">'Connectors'</a> for more information.
      */
     public CompletableFuture<Map<String, Object>> delete(String id) {
-        return this.rawClient.delete(id).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Map<String, Object>>> rawFuture = this.rawClient.delete(id);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Delete a connector by ID. See <a href="https://docs.cohere.com/docs/connectors">'Connectors'</a> for more information.
      */
     public CompletableFuture<Map<String, Object>> delete(String id, RequestOptions requestOptions) {
-        return this.rawClient.delete(id, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Map<String, Object>>> rawFuture =
+                this.rawClient.delete(id, requestOptions);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Update a connector by ID. Omitted fields will not be updated. See <a href="https://docs.cohere.com/docs/managing-your-connector">'Managing your Connector'</a> for more information.
      */
     public CompletableFuture<UpdateConnectorResponse> update(String id) {
-        return this.rawClient.update(id).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<UpdateConnectorResponse>> rawFuture = this.rawClient.update(id);
+        CompletableFuture<UpdateConnectorResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Update a connector by ID. Omitted fields will not be updated. See <a href="https://docs.cohere.com/docs/managing-your-connector">'Managing your Connector'</a> for more information.
      */
     public CompletableFuture<UpdateConnectorResponse> update(String id, RequestOptions requestOptions) {
-        return this.rawClient.update(id, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<UpdateConnectorResponse>> rawFuture =
+                this.rawClient.update(id, requestOptions);
+        CompletableFuture<UpdateConnectorResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Update a connector by ID. Omitted fields will not be updated. See <a href="https://docs.cohere.com/docs/managing-your-connector">'Managing your Connector'</a> for more information.
      */
     public CompletableFuture<UpdateConnectorResponse> update(String id, UpdateConnectorRequest request) {
-        return this.rawClient.update(id, request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<UpdateConnectorResponse>> rawFuture = this.rawClient.update(id, request);
+        CompletableFuture<UpdateConnectorResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -132,21 +228,44 @@ public class AsyncConnectorsClient {
      */
     public CompletableFuture<UpdateConnectorResponse> update(
             String id, UpdateConnectorRequest request, RequestOptions requestOptions) {
-        return this.rawClient.update(id, request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<UpdateConnectorResponse>> rawFuture =
+                this.rawClient.update(id, request, requestOptions);
+        CompletableFuture<UpdateConnectorResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Authorize the connector with the given ID for the connector oauth app.  See <a href="https://docs.cohere.com/docs/connector-authentication">'Connector Authentication'</a> for more information.
      */
     public CompletableFuture<OAuthAuthorizeResponse> oAuthAuthorize(String id) {
-        return this.rawClient.oAuthAuthorize(id).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<OAuthAuthorizeResponse>> rawFuture = this.rawClient.oAuthAuthorize(id);
+        CompletableFuture<OAuthAuthorizeResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Authorize the connector with the given ID for the connector oauth app.  See <a href="https://docs.cohere.com/docs/connector-authentication">'Connector Authentication'</a> for more information.
      */
     public CompletableFuture<OAuthAuthorizeResponse> oAuthAuthorize(String id, RequestOptions requestOptions) {
-        return this.rawClient.oAuthAuthorize(id, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<OAuthAuthorizeResponse>> rawFuture =
+                this.rawClient.oAuthAuthorize(id, requestOptions);
+        CompletableFuture<OAuthAuthorizeResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -154,7 +273,15 @@ public class AsyncConnectorsClient {
      */
     public CompletableFuture<OAuthAuthorizeResponse> oAuthAuthorize(
             String id, ConnectorsOAuthAuthorizeRequest request) {
-        return this.rawClient.oAuthAuthorize(id, request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<OAuthAuthorizeResponse>> rawFuture =
+                this.rawClient.oAuthAuthorize(id, request);
+        CompletableFuture<OAuthAuthorizeResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -162,6 +289,14 @@ public class AsyncConnectorsClient {
      */
     public CompletableFuture<OAuthAuthorizeResponse> oAuthAuthorize(
             String id, ConnectorsOAuthAuthorizeRequest request, RequestOptions requestOptions) {
-        return this.rawClient.oAuthAuthorize(id, request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<OAuthAuthorizeResponse>> rawFuture =
+                this.rawClient.oAuthAuthorize(id, request, requestOptions);
+        CompletableFuture<OAuthAuthorizeResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 }

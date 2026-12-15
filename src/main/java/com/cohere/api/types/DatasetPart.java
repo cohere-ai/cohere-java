@@ -246,7 +246,6 @@ public final class DatasetPart {
 
         private Optional<String> url = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -266,7 +265,6 @@ public final class DatasetPart {
 
         /**
          * <p>The dataset part ID</p>
-         * <p>The dataset part ID</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -277,7 +275,6 @@ public final class DatasetPart {
         }
 
         /**
-         * <p>The name of the dataset part</p>
          * <p>The name of the dataset part</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -412,6 +409,21 @@ public final class DatasetPart {
         public DatasetPart build() {
             return new DatasetPart(
                     id, name, url, index, sizeBytes, numRows, originalUrl, samples, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("url")
+                    || key.equalsIgnoreCase("index")
+                    || key.equalsIgnoreCase("size_bytes")
+                    || key.equalsIgnoreCase("num_rows")
+                    || key.equalsIgnoreCase("original_url")
+                    || key.equalsIgnoreCase("samples")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

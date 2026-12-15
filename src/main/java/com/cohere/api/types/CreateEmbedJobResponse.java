@@ -96,7 +96,6 @@ public final class CreateEmbedJobResponse {
 
         private Optional<ApiMeta> meta = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -131,6 +130,14 @@ public final class CreateEmbedJobResponse {
         @java.lang.Override
         public CreateEmbedJobResponse build() {
             return new CreateEmbedJobResponse(jobId, meta, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("job_id") || key.equalsIgnoreCase("meta")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

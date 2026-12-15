@@ -105,7 +105,7 @@ public final class GenerateRequest {
     }
 
     /**
-     * @return The identifier of the model to generate with. Currently available models are <code>command</code> (default), <code>command-nightly</code> (experimental), <code>command-light</code>, and <code>command-light-nightly</code> (experimental).
+     * @return The identifier of the model to generate with. See the available <a href="https://docs.cohere.com/docs/models">Cohere models</a>.
      * Smaller, &quot;light&quot; models are faster, while larger models will perform better. <a href="https://docs.cohere.com/docs/training-custom-models">Custom models</a> can also be supplied with their full ID.
      */
     @JsonProperty("model")
@@ -335,7 +335,7 @@ public final class GenerateRequest {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>The identifier of the model to generate with. Currently available models are <code>command</code> (default), <code>command-nightly</code> (experimental), <code>command-light</code>, and <code>command-light-nightly</code> (experimental).
+         * <p>The identifier of the model to generate with. See the available <a href="https://docs.cohere.com/docs/models">Cohere models</a>.
          * Smaller, &quot;light&quot; models are faster, while larger models will perform better. <a href="https://docs.cohere.com/docs/training-custom-models">Custom models</a> can also be supplied with their full ID.</p>
          */
         _FinalStage model(Optional<String> model);
@@ -492,7 +492,6 @@ public final class GenerateRequest {
 
         private Optional<String> model = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -519,8 +518,6 @@ public final class GenerateRequest {
         }
 
         /**
-         * <p>The input text that serves as the starting point for generating the response.
-         * Note: The prompt will be pre-processed and modified before reaching the model.</p>
          * <p>The input text that serves as the starting point for generating the response.
          * Note: The prompt will be pre-processed and modified before reaching the model.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -847,7 +844,7 @@ public final class GenerateRequest {
         }
 
         /**
-         * <p>The identifier of the model to generate with. Currently available models are <code>command</code> (default), <code>command-nightly</code> (experimental), <code>command-light</code>, and <code>command-light-nightly</code> (experimental).
+         * <p>The identifier of the model to generate with. See the available <a href="https://docs.cohere.com/docs/models">Cohere models</a>.
          * Smaller, &quot;light&quot; models are faster, while larger models will perform better. <a href="https://docs.cohere.com/docs/training-custom-models">Custom models</a> can also be supplied with their full ID.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -858,7 +855,7 @@ public final class GenerateRequest {
         }
 
         /**
-         * <p>The identifier of the model to generate with. Currently available models are <code>command</code> (default), <code>command-nightly</code> (experimental), <code>command-light</code>, and <code>command-light-nightly</code> (experimental).
+         * <p>The identifier of the model to generate with. See the available <a href="https://docs.cohere.com/docs/models">Cohere models</a>.
          * Smaller, &quot;light&quot; models are faster, while larger models will perform better. <a href="https://docs.cohere.com/docs/training-custom-models">Custom models</a> can also be supplied with their full ID.</p>
          */
         @java.lang.Override
@@ -888,6 +885,30 @@ public final class GenerateRequest {
                     returnLikelihoods,
                     rawPrompting,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("prompt")
+                    || key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("num_generations")
+                    || key.equalsIgnoreCase("stream")
+                    || key.equalsIgnoreCase("max_tokens")
+                    || key.equalsIgnoreCase("truncate")
+                    || key.equalsIgnoreCase("temperature")
+                    || key.equalsIgnoreCase("seed")
+                    || key.equalsIgnoreCase("preset")
+                    || key.equalsIgnoreCase("end_sequences")
+                    || key.equalsIgnoreCase("stop_sequences")
+                    || key.equalsIgnoreCase("k")
+                    || key.equalsIgnoreCase("p")
+                    || key.equalsIgnoreCase("frequency_penalty")
+                    || key.equalsIgnoreCase("presence_penalty")
+                    || key.equalsIgnoreCase("return_likelihoods")
+                    || key.equalsIgnoreCase("raw_prompting")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

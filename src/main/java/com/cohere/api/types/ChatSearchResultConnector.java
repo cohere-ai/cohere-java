@@ -86,7 +86,6 @@ public final class ChatSearchResultConnector {
     public static final class Builder implements IdStage, _FinalStage {
         private String id;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -98,7 +97,6 @@ public final class ChatSearchResultConnector {
         }
 
         /**
-         * <p>The identifier of the connector.</p>
          * <p>The identifier of the connector.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -112,6 +110,14 @@ public final class ChatSearchResultConnector {
         @java.lang.Override
         public ChatSearchResultConnector build() {
             return new ChatSearchResultConnector(id, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

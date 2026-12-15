@@ -156,7 +156,6 @@ public final class BaseModel {
 
         private Optional<String> name = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -171,7 +170,6 @@ public final class BaseModel {
         }
 
         /**
-         * <p>The type of the base model.</p>
          * <p>The type of the base model.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -245,6 +243,17 @@ public final class BaseModel {
         @java.lang.Override
         public BaseModel build() {
             return new BaseModel(name, version, baseType, strategy, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("version")
+                    || key.equalsIgnoreCase("base_type")
+                    || key.equalsIgnoreCase("strategy")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

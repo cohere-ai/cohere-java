@@ -111,7 +111,6 @@ public final class DetokenizeRequest {
 
         private List<Integer> tokens = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -124,7 +123,6 @@ public final class DetokenizeRequest {
         }
 
         /**
-         * <p>An optional parameter to provide the model name. This will ensure that the detokenization is done by the tokenizer used by that model.</p>
          * <p>An optional parameter to provide the model name. This will ensure that the detokenization is done by the tokenizer used by that model.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -173,6 +171,14 @@ public final class DetokenizeRequest {
         @java.lang.Override
         public DetokenizeRequest build() {
             return new DetokenizeRequest(tokens, model, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("tokens") || key.equalsIgnoreCase("model")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

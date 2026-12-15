@@ -7,26 +7,26 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class BatchStatus {
-    public static final BatchStatus BATCH_STATUS_QUEUED =
-            new BatchStatus(Value.BATCH_STATUS_QUEUED, "BATCH_STATUS_QUEUED");
-
     public static final BatchStatus BATCH_STATUS_IN_PROGRESS =
             new BatchStatus(Value.BATCH_STATUS_IN_PROGRESS, "BATCH_STATUS_IN_PROGRESS");
+
+    public static final BatchStatus BATCH_STATUS_QUEUED =
+            new BatchStatus(Value.BATCH_STATUS_QUEUED, "BATCH_STATUS_QUEUED");
 
     public static final BatchStatus BATCH_STATUS_UNSPECIFIED =
             new BatchStatus(Value.BATCH_STATUS_UNSPECIFIED, "BATCH_STATUS_UNSPECIFIED");
 
-    public static final BatchStatus BATCH_STATUS_FAILED =
-            new BatchStatus(Value.BATCH_STATUS_FAILED, "BATCH_STATUS_FAILED");
-
     public static final BatchStatus BATCH_STATUS_CANCELING =
             new BatchStatus(Value.BATCH_STATUS_CANCELING, "BATCH_STATUS_CANCELING");
 
-    public static final BatchStatus BATCH_STATUS_CANCELED =
-            new BatchStatus(Value.BATCH_STATUS_CANCELED, "BATCH_STATUS_CANCELED");
+    public static final BatchStatus BATCH_STATUS_FAILED =
+            new BatchStatus(Value.BATCH_STATUS_FAILED, "BATCH_STATUS_FAILED");
 
     public static final BatchStatus BATCH_STATUS_COMPLETED =
             new BatchStatus(Value.BATCH_STATUS_COMPLETED, "BATCH_STATUS_COMPLETED");
+
+    public static final BatchStatus BATCH_STATUS_CANCELED =
+            new BatchStatus(Value.BATCH_STATUS_CANCELED, "BATCH_STATUS_CANCELED");
 
     private final Value value;
 
@@ -59,20 +59,20 @@ public final class BatchStatus {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case BATCH_STATUS_QUEUED:
-                return visitor.visitBatchStatusQueued();
             case BATCH_STATUS_IN_PROGRESS:
                 return visitor.visitBatchStatusInProgress();
+            case BATCH_STATUS_QUEUED:
+                return visitor.visitBatchStatusQueued();
             case BATCH_STATUS_UNSPECIFIED:
                 return visitor.visitBatchStatusUnspecified();
-            case BATCH_STATUS_FAILED:
-                return visitor.visitBatchStatusFailed();
             case BATCH_STATUS_CANCELING:
                 return visitor.visitBatchStatusCanceling();
-            case BATCH_STATUS_CANCELED:
-                return visitor.visitBatchStatusCanceled();
+            case BATCH_STATUS_FAILED:
+                return visitor.visitBatchStatusFailed();
             case BATCH_STATUS_COMPLETED:
                 return visitor.visitBatchStatusCompleted();
+            case BATCH_STATUS_CANCELED:
+                return visitor.visitBatchStatusCanceled();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -82,20 +82,20 @@ public final class BatchStatus {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static BatchStatus valueOf(String value) {
         switch (value) {
-            case "BATCH_STATUS_QUEUED":
-                return BATCH_STATUS_QUEUED;
             case "BATCH_STATUS_IN_PROGRESS":
                 return BATCH_STATUS_IN_PROGRESS;
+            case "BATCH_STATUS_QUEUED":
+                return BATCH_STATUS_QUEUED;
             case "BATCH_STATUS_UNSPECIFIED":
                 return BATCH_STATUS_UNSPECIFIED;
-            case "BATCH_STATUS_FAILED":
-                return BATCH_STATUS_FAILED;
             case "BATCH_STATUS_CANCELING":
                 return BATCH_STATUS_CANCELING;
-            case "BATCH_STATUS_CANCELED":
-                return BATCH_STATUS_CANCELED;
+            case "BATCH_STATUS_FAILED":
+                return BATCH_STATUS_FAILED;
             case "BATCH_STATUS_COMPLETED":
                 return BATCH_STATUS_COMPLETED;
+            case "BATCH_STATUS_CANCELED":
+                return BATCH_STATUS_CANCELED;
             default:
                 return new BatchStatus(Value.UNKNOWN, value);
         }

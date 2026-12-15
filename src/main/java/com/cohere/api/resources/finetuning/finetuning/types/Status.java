@@ -12,13 +12,13 @@ public final class Status {
 
     public static final Status STATUS_FAILED = new Status(Value.STATUS_FAILED, "STATUS_FAILED");
 
+    public static final Status STATUS_DEPLOYING_API = new Status(Value.STATUS_DEPLOYING_API, "STATUS_DEPLOYING_API");
+
     public static final Status STATUS_FINETUNING = new Status(Value.STATUS_FINETUNING, "STATUS_FINETUNING");
 
     public static final Status STATUS_READY = new Status(Value.STATUS_READY, "STATUS_READY");
 
     public static final Status STATUS_DELETED = new Status(Value.STATUS_DELETED, "STATUS_DELETED");
-
-    public static final Status STATUS_DEPLOYING_API = new Status(Value.STATUS_DEPLOYING_API, "STATUS_DEPLOYING_API");
 
     public static final Status STATUS_PAUSED = new Status(Value.STATUS_PAUSED, "STATUS_PAUSED");
 
@@ -61,14 +61,14 @@ public final class Status {
                 return visitor.visitStatusTemporarilyOffline();
             case STATUS_FAILED:
                 return visitor.visitStatusFailed();
+            case STATUS_DEPLOYING_API:
+                return visitor.visitStatusDeployingApi();
             case STATUS_FINETUNING:
                 return visitor.visitStatusFinetuning();
             case STATUS_READY:
                 return visitor.visitStatusReady();
             case STATUS_DELETED:
                 return visitor.visitStatusDeleted();
-            case STATUS_DEPLOYING_API:
-                return visitor.visitStatusDeployingApi();
             case STATUS_PAUSED:
                 return visitor.visitStatusPaused();
             case STATUS_QUEUED:
@@ -88,14 +88,14 @@ public final class Status {
                 return STATUS_TEMPORARILY_OFFLINE;
             case "STATUS_FAILED":
                 return STATUS_FAILED;
+            case "STATUS_DEPLOYING_API":
+                return STATUS_DEPLOYING_API;
             case "STATUS_FINETUNING":
                 return STATUS_FINETUNING;
             case "STATUS_READY":
                 return STATUS_READY;
             case "STATUS_DELETED":
                 return STATUS_DELETED;
-            case "STATUS_DEPLOYING_API":
-                return STATUS_DEPLOYING_API;
             case "STATUS_PAUSED":
                 return STATUS_PAUSED;
             case "STATUS_QUEUED":

@@ -43,7 +43,7 @@ public final class ParseRequest {
     }
 
     /**
-     * @return The name of a compatible Cohere parse model.
+     * @return The name of a compatible <a href="https://docs.cohere.com/docs/parse">Cohere Parse model</a>.
      */
     @JsonProperty("model")
     public String getModel() {
@@ -91,7 +91,7 @@ public final class ParseRequest {
 
     public interface ModelStage {
         /**
-         * <p>The name of a compatible Cohere parse model.</p>
+         * <p>The name of a compatible <a href="https://docs.cohere.com/docs/parse">Cohere Parse model</a>.</p>
          */
         DocumentStage model(@NotNull String model);
 
@@ -122,7 +122,6 @@ public final class ParseRequest {
 
         private Optional<ParseOutputFormat> outputFormat = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -136,8 +135,7 @@ public final class ParseRequest {
         }
 
         /**
-         * <p>The name of a compatible Cohere parse model.</p>
-         * <p>The name of a compatible Cohere parse model.</p>
+         * <p>The name of a compatible <a href="https://docs.cohere.com/docs/parse">Cohere Parse model</a>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -170,6 +168,16 @@ public final class ParseRequest {
         @java.lang.Override
         public ParseRequest build() {
             return new ParseRequest(model, document, outputFormat, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("document")
+                    || key.equalsIgnoreCase("output_format")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

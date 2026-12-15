@@ -106,7 +106,6 @@ public final class ChatSearchQuery {
 
         private String generationId;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -120,7 +119,6 @@ public final class ChatSearchQuery {
 
         /**
          * <p>The text of the search query.</p>
-         * <p>The text of the search query.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -131,7 +129,6 @@ public final class ChatSearchQuery {
         }
 
         /**
-         * <p>Unique identifier for the generated search query. Useful for submitting feedback.</p>
          * <p>Unique identifier for the generated search query. Useful for submitting feedback.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -145,6 +142,14 @@ public final class ChatSearchQuery {
         @java.lang.Override
         public ChatSearchQuery build() {
             return new ChatSearchQuery(text, generationId, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("text") || key.equalsIgnoreCase("generation_id")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -6,9 +6,9 @@ package com.cohere.api.resources.connectors.requests;
 import com.cohere.api.core.ObjectMappers;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -33,7 +33,7 @@ public final class ConnectorsOAuthAuthorizeRequest {
     /**
      * @return The URL to redirect to after the connector has been authorized.
      */
-    @JsonIgnore
+    @JsonProperty("after_token_redirect")
     public Optional<String> getAfterTokenRedirect() {
         return afterTokenRedirect;
     }
@@ -71,7 +71,6 @@ public final class ConnectorsOAuthAuthorizeRequest {
     public static final class Builder {
         private Optional<String> afterTokenRedirect = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -97,6 +96,14 @@ public final class ConnectorsOAuthAuthorizeRequest {
 
         public ConnectorsOAuthAuthorizeRequest build() {
             return new ConnectorsOAuthAuthorizeRequest(afterTokenRedirect, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("after_token_redirect")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

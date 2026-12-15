@@ -373,7 +373,6 @@ public final class Connector {
 
         private Optional<String> organizationId = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -399,8 +398,6 @@ public final class Connector {
         /**
          * <p>The unique identifier of the connector (used in both <code>/connectors</code> &amp; <code>/chat</code> endpoints).
          * This is automatically created from the name of the connector upon registration.</p>
-         * <p>The unique identifier of the connector (used in both <code>/connectors</code> &amp; <code>/chat</code> endpoints).
-         * This is automatically created from the name of the connector upon registration.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -411,7 +408,6 @@ public final class Connector {
         }
 
         /**
-         * <p>A human-readable name for the connector.</p>
          * <p>A human-readable name for the connector.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -424,7 +420,6 @@ public final class Connector {
 
         /**
          * <p>The UTC time at which the connector was created.</p>
-         * <p>The UTC time at which the connector was created.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -435,7 +430,6 @@ public final class Connector {
         }
 
         /**
-         * <p>The UTC time at which the connector was last updated.</p>
          * <p>The UTC time at which the connector was last updated.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -645,6 +639,26 @@ public final class Connector {
                     active,
                     continueOnFailure,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("organization_id")
+                    || key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("description")
+                    || key.equalsIgnoreCase("url")
+                    || key.equalsIgnoreCase("created_at")
+                    || key.equalsIgnoreCase("updated_at")
+                    || key.equalsIgnoreCase("excludes")
+                    || key.equalsIgnoreCase("auth_type")
+                    || key.equalsIgnoreCase("oauth")
+                    || key.equalsIgnoreCase("auth_status")
+                    || key.equalsIgnoreCase("active")
+                    || key.equalsIgnoreCase("continue_on_failure")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

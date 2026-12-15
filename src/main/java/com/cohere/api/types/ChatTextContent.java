@@ -80,7 +80,6 @@ public final class ChatTextContent {
     public static final class Builder implements TextStage, _FinalStage {
         private String text;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -101,6 +100,14 @@ public final class ChatTextContent {
         @java.lang.Override
         public ChatTextContent build() {
             return new ChatTextContent(text, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("text")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

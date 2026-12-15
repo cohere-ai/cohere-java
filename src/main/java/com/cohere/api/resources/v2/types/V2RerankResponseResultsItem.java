@@ -135,7 +135,6 @@ public final class V2RerankResponseResultsItem {
 
         private Optional<List<RerankRelevantSpanResponse>> relevantSpans = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -150,7 +149,6 @@ public final class V2RerankResponseResultsItem {
 
         /**
          * <p>Corresponds to the index in the original list of documents to which the ranked document belongs. (i.e. if the first value in the <code>results</code> object has an <code>index</code> value of 3, it means in the list of documents passed in, the document at <code>index=3</code> had the highest relevance)</p>
-         * <p>Corresponds to the index in the original list of documents to which the ranked document belongs. (i.e. if the first value in the <code>results</code> object has an <code>index</code> value of 3, it means in the list of documents passed in, the document at <code>index=3</code> had the highest relevance)</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -161,7 +159,6 @@ public final class V2RerankResponseResultsItem {
         }
 
         /**
-         * <p>Relevance scores are normalized to be in the range <code>[0, 1]</code>. Scores close to <code>1</code> indicate a high relevance to the query, and scores closer to <code>0</code> indicate low relevance. It is not accurate to assume a score of 0.9 means the document is 2x more relevant than a document with a score of 0.45</p>
          * <p>Relevance scores are normalized to be in the range <code>[0, 1]</code>. Scores close to <code>1</code> indicate a high relevance to the query, and scores closer to <code>0</code> indicate low relevance. It is not accurate to assume a score of 0.9 means the document is 2x more relevant than a document with a score of 0.45</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -195,6 +192,16 @@ public final class V2RerankResponseResultsItem {
         @java.lang.Override
         public V2RerankResponseResultsItem build() {
             return new V2RerankResponseResultsItem(index, relevanceScore, relevantSpans, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("index")
+                    || key.equalsIgnoreCase("relevance_score")
+                    || key.equalsIgnoreCase("relevant_spans")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

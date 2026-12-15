@@ -7,9 +7,9 @@ import com.cohere.api.core.ObjectMappers;
 import com.cohere.api.types.DatasetType;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -66,7 +66,7 @@ public final class DatasetsCreateRequest {
     /**
      * @return List of names of fields that will be persisted in the Dataset. By default the Dataset will retain only the required fields indicated in the <a href="https://docs.cohere.com/docs/datasets#dataset-types">schema for the corresponding Dataset type</a>. For example, datasets of type <code>embed-input</code> will drop all fields other than the required <code>text</code> field. If any of the fields in <code>keep_fields</code> are missing from the uploaded file, Dataset validation will fail.
      */
-    @JsonIgnore
+    @JsonProperty("keep_fields")
     public Optional<List<String>> getKeepFields() {
         return keepFields;
     }
@@ -74,7 +74,7 @@ public final class DatasetsCreateRequest {
     /**
      * @return List of names of fields that will be persisted in the Dataset. By default the Dataset will retain only the required fields indicated in the <a href="https://docs.cohere.com/docs/datasets#dataset-types">schema for the corresponding Dataset type</a>. For example, Datasets of type <code>embed-input</code> will drop all fields other than the required <code>text</code> field. If any of the fields in <code>optional_fields</code> are missing from the uploaded file, Dataset validation will pass.
      */
-    @JsonIgnore
+    @JsonProperty("optional_fields")
     public Optional<List<String>> getOptionalFields() {
         return optionalFields;
     }
@@ -82,7 +82,7 @@ public final class DatasetsCreateRequest {
     /**
      * @return The name of the uploaded dataset.
      */
-    @JsonIgnore
+    @JsonProperty("name")
     public String getName() {
         return name;
     }
@@ -90,7 +90,7 @@ public final class DatasetsCreateRequest {
     /**
      * @return The dataset type, which is used to validate the data. The only valid type is <code>embed-input</code> used in conjunction with the Embed Jobs API.
      */
-    @JsonIgnore
+    @JsonProperty("type")
     public DatasetType getType() {
         return type;
     }
@@ -98,7 +98,7 @@ public final class DatasetsCreateRequest {
     /**
      * @return Indicates if the original file should be stored.
      */
-    @JsonIgnore
+    @JsonProperty("keep_original_file")
     public Optional<Boolean> getKeepOriginalFile() {
         return keepOriginalFile;
     }
@@ -106,7 +106,7 @@ public final class DatasetsCreateRequest {
     /**
      * @return Indicates whether rows with malformed input should be dropped (instead of failing the validation check). Dropped rows will be returned in the warnings field.
      */
-    @JsonIgnore
+    @JsonProperty("skip_malformed_input")
     public Optional<Boolean> getSkipMalformedInput() {
         return skipMalformedInput;
     }
@@ -114,7 +114,7 @@ public final class DatasetsCreateRequest {
     /**
      * @return Raw .txt uploads will be split into entries using the text_separator value.
      */
-    @JsonIgnore
+    @JsonProperty("text_separator")
     public Optional<String> getTextSeparator() {
         return textSeparator;
     }
@@ -122,7 +122,7 @@ public final class DatasetsCreateRequest {
     /**
      * @return The delimiter used for .csv uploads.
      */
-    @JsonIgnore
+    @JsonProperty("csv_delimiter")
     public Optional<String> getCsvDelimiter() {
         return csvDelimiter;
     }
@@ -259,7 +259,6 @@ public final class DatasetsCreateRequest {
 
         private Optional<List<String>> keepFields = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -279,7 +278,6 @@ public final class DatasetsCreateRequest {
 
         /**
          * <p>The name of the uploaded dataset.</p>
-         * <p>The name of the uploaded dataset.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -290,7 +288,6 @@ public final class DatasetsCreateRequest {
         }
 
         /**
-         * <p>The dataset type, which is used to validate the data. The only valid type is <code>embed-input</code> used in conjunction with the Embed Jobs API.</p>
          * <p>The dataset type, which is used to validate the data. The only valid type is <code>embed-input</code> used in conjunction with the Embed Jobs API.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -445,6 +442,21 @@ public final class DatasetsCreateRequest {
                     textSeparator,
                     csvDelimiter,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("keep_fields")
+                    || key.equalsIgnoreCase("optional_fields")
+                    || key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("type")
+                    || key.equalsIgnoreCase("keep_original_file")
+                    || key.equalsIgnoreCase("skip_malformed_input")
+                    || key.equalsIgnoreCase("text_separator")
+                    || key.equalsIgnoreCase("csv_delimiter")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

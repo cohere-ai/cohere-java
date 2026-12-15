@@ -4,36 +4,40 @@
 package com.cohere.api.resources.audio.transcriptions.types;
 
 import com.cohere.api.core.ObjectMappers;
-import com.fasterxml.jackson.annotation.JsonAnyGetter;
-import com.fasterxml.jackson.annotation.JsonAnySetter;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.core.JsonParseException;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import java.util.HashMap;
+import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
+import java.io.IOException;
 import java.util.Map;
 import java.util.Objects;
-import org.jetbrains.annotations.NotNull;
 
-@JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = AudioTranscriptionsCreateResponse.Builder.class)
+@JsonDeserialize(using = AudioTranscriptionsCreateResponse.Deserializer.class)
 public final class AudioTranscriptionsCreateResponse {
-    private final String text;
+    private final Object value;
 
-    private final Map<String, Object> additionalProperties;
+    private final int type;
 
-    private AudioTranscriptionsCreateResponse(String text, Map<String, Object> additionalProperties) {
-        this.text = text;
-        this.additionalProperties = additionalProperties;
+    private AudioTranscriptionsCreateResponse(Object value, int type) {
+        this.value = value;
+        this.type = type;
     }
 
-    /**
-     * @return The transcribed text.
-     */
-    @JsonProperty("text")
-    public String getText() {
-        return text;
+    @JsonValue
+    public Object get() {
+        return this.value;
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> T visit(Visitor<T> visitor) {
+        if (this.type == 0) {
+            return visitor.visit((AudioTranscriptionsCreateVerboseResponse) this.value);
+        } else if (this.type == 1) {
+            return visitor.visit((AudioTranscriptionsCreateJsonResponse) this.value);
+        }
+        throw new IllegalStateException("Failed to visit value. This should never happen.");
     }
 
     @java.lang.Override
@@ -42,88 +46,62 @@ public final class AudioTranscriptionsCreateResponse {
         return other instanceof AudioTranscriptionsCreateResponse && equalTo((AudioTranscriptionsCreateResponse) other);
     }
 
-    @JsonAnyGetter
-    public Map<String, Object> getAdditionalProperties() {
-        return this.additionalProperties;
-    }
-
     private boolean equalTo(AudioTranscriptionsCreateResponse other) {
-        return text.equals(other.text);
+        return value.equals(other.value);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.text);
+        return Objects.hash(this.value);
     }
 
     @java.lang.Override
     public String toString() {
-        return ObjectMappers.stringify(this);
+        return this.value.toString();
     }
 
-    public static TextStage builder() {
-        return new Builder();
+    public static AudioTranscriptionsCreateResponse of(AudioTranscriptionsCreateVerboseResponse value) {
+        return new AudioTranscriptionsCreateResponse(value, 0);
     }
 
-    public interface TextStage {
-        /**
-         * <p>The transcribed text.</p>
-         */
-        _FinalStage text(@NotNull String text);
-
-        Builder from(AudioTranscriptionsCreateResponse other);
+    public static AudioTranscriptionsCreateResponse of(AudioTranscriptionsCreateJsonResponse value) {
+        return new AudioTranscriptionsCreateResponse(value, 1);
     }
 
-    public interface _FinalStage {
-        AudioTranscriptionsCreateResponse build();
+    public interface Visitor<T> {
+        T visit(AudioTranscriptionsCreateVerboseResponse value);
 
-        _FinalStage additionalProperty(String key, Object value);
-
-        _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+        T visit(AudioTranscriptionsCreateJsonResponse value);
     }
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements TextStage, _FinalStage {
-        private String text;
-
-        @JsonAnySetter
-        private Map<String, Object> additionalProperties = new HashMap<>();
-
-        private Builder() {}
-
-        @java.lang.Override
-        public Builder from(AudioTranscriptionsCreateResponse other) {
-            text(other.getText());
-            return this;
-        }
-
-        /**
-         * <p>The transcribed text.</p>
-         * <p>The transcribed text.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("text")
-        public _FinalStage text(@NotNull String text) {
-            this.text = Objects.requireNonNull(text, "text must not be null");
-            return this;
+    static final class Deserializer extends StdDeserializer<AudioTranscriptionsCreateResponse> {
+        Deserializer() {
+            super(AudioTranscriptionsCreateResponse.class);
         }
 
         @java.lang.Override
-        public AudioTranscriptionsCreateResponse build() {
-            return new AudioTranscriptionsCreateResponse(text, additionalProperties);
-        }
-
-        @java.lang.Override
-        public Builder additionalProperty(String key, Object value) {
-            this.additionalProperties.put(key, value);
-            return this;
-        }
-
-        @java.lang.Override
-        public Builder additionalProperties(Map<String, Object> additionalProperties) {
-            this.additionalProperties.putAll(additionalProperties);
-            return this;
+        public AudioTranscriptionsCreateResponse deserialize(JsonParser p, DeserializationContext context)
+                throws IOException {
+            Object value = p.readValueAs(Object.class);
+            if (value instanceof Map<?, ?>
+                    && ((Map<?, ?>) value).containsKey("text")
+                    && ((Map<?, ?>) value).containsKey("duration")
+                    && ((Map<?, ?>) value).containsKey("language")
+                    && ((Map<?, ?>) value).containsKey("segments")) {
+                try {
+                    return of(ObjectMappers.JSON_MAPPER.convertValue(
+                            value, AudioTranscriptionsCreateVerboseResponse.class));
+                } catch (RuntimeException e) {
+                }
+            }
+            if (value instanceof Map<?, ?> && ((Map<?, ?>) value).containsKey("text")) {
+                try {
+                    return of(
+                            ObjectMappers.JSON_MAPPER.convertValue(value, AudioTranscriptionsCreateJsonResponse.class));
+                } catch (RuntimeException e) {
+                }
+            }
+            throw new JsonParseException(p, "Failed to deserialize");
         }
     }
 }

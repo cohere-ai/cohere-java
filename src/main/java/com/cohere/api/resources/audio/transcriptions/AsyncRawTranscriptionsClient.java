@@ -10,6 +10,7 @@ import com.cohere.api.core.CohereHttpResponse;
 import com.cohere.api.core.FileStream;
 import com.cohere.api.core.ObjectMappers;
 import com.cohere.api.core.RequestOptions;
+import com.cohere.api.core.RetryInterceptor;
 import com.cohere.api.errors.BadRequestError;
 import com.cohere.api.errors.ClientClosedRequestError;
 import com.cohere.api.errors.ForbiddenError;
@@ -24,6 +25,12 @@ import com.cohere.api.errors.UnauthorizedError;
 import com.cohere.api.errors.UnprocessableEntityError;
 import com.cohere.api.resources.audio.transcriptions.requests.TranscriptionsCreateRequest;
 import com.cohere.api.resources.audio.transcriptions.types.AudioTranscriptionsCreateResponse;
+import com.cohere.api.types.ForbiddenErrorBody;
+import com.cohere.api.types.GatewayTimeoutErrorBody;
+import com.cohere.api.types.InternalServerErrorBody;
+import com.cohere.api.types.InvalidTokenErrorBody;
+import com.cohere.api.types.NotImplementedErrorBody;
+import com.cohere.api.types.UnprocessableEntityErrorBody;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.File;
 import java.io.IOException;
@@ -79,6 +86,19 @@ public class AsyncRawTranscriptionsClient {
                 multipartBodyBuilder.addFormDataPart(
                         "temperature", request.getTemperature().get().toString());
             }
+            if (request.getResponseFormat().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "response_format", request.getResponseFormat().get().toString());
+            }
+            if (request.getTimestampGranularities().isPresent()) {
+                request.getTimestampGranularities().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                });
+            }
+            if (request.getTranscriptMode().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "transcript_mode", request.getTranscriptMode().get().toString());
+            }
             String fileMimeType = Files.probeContentType(file.toPath());
             MediaType fileMimeTypeMediaType = fileMimeType != null ? MediaType.parse(fileMimeType) : null;
             multipartBodyBuilder.addFormDataPart(
@@ -96,8 +116,18 @@ public class AsyncRawTranscriptionsClient {
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
         }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
         CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> future = new CompletableFuture<>();
-        client.newCall(okhttpRequest).enqueue(new Callback() {
+        RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
+        okhttpCall.enqueue(new Callback() {
             @Override
             public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                 try (ResponseBody responseBody = response.body()) {
@@ -133,22 +163,26 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 422:
                                 future.completeExceptionally(new UnprocessableEntityError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnprocessableEntityErrorBody.class),
                                         response));
                                 return;
                             case 429:
                                 future.completeExceptionally(new TooManyRequestsError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, GatewayTimeoutErrorBody.class),
                                         response));
                                 return;
                             case 498:
                                 future.completeExceptionally(new InvalidTokenError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, ForbiddenErrorBody.class),
                                         response));
                                 return;
                             case 499:
                                 future.completeExceptionally(new ClientClosedRequestError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, InternalServerErrorBody.class),
                                         response));
                                 return;
                             case 500:
@@ -158,7 +192,8 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 501:
                                 future.completeExceptionally(new NotImplementedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, NotImplementedErrorBody.class),
                                         response));
                                 return;
                             case 503:
@@ -168,7 +203,8 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 504:
                                 future.completeExceptionally(new GatewayTimeoutError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, InvalidTokenErrorBody.class),
                                         response));
                                 return;
                         }
@@ -179,6 +215,9 @@ public class AsyncRawTranscriptionsClient {
                     future.completeExceptionally(new CohereApiException(
                             "Error with status code " + response.code(), response.code(), errorBody, response));
                     return;
+                } catch (JsonProcessingException e) {
+                    future.completeExceptionally(
+                            new CohereException("Failed to deserialize response: " + e.getMessage(), e));
                 } catch (IOException e) {
                     future.completeExceptionally(new CohereException("Network error executing HTTP request", e));
                 }
@@ -189,26 +228,55 @@ public class AsyncRawTranscriptionsClient {
                 future.completeExceptionally(new CohereException("Network error executing HTTP request", e));
             }
         });
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                okhttpCall.cancel();
+            }
+        });
         return future;
     }
 
     public CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> create(
-            InputStream stream, String filename) {
+            TranscriptionsCreateRequest request, InputStream stream, String filename) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v2/audio/transcriptions");
         FileStream fs = new FileStream(stream, filename, null);
         MultipartBody.Builder multipartBodyBuilder = new MultipartBody.Builder().setType(MultipartBody.FORM);
-        multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        try {
+            multipartBodyBuilder.addFormDataPart("model", request.getModel());
+            multipartBodyBuilder.addFormDataPart("language", request.getLanguage());
+            if (request.getTemperature().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "temperature", request.getTemperature().get().toString());
+            }
+            if (request.getResponseFormat().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "response_format", request.getResponseFormat().get().toString());
+            }
+            if (request.getTimestampGranularities().isPresent()) {
+                request.getTimestampGranularities().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                });
+            }
+            if (request.getTranscriptMode().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "transcript_mode", request.getTranscriptMode().get().toString());
+            }
+            multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         RequestBody body = multipartBodyBuilder.build();
         Request.Builder _requestBuilder = new Request.Builder();
         _requestBuilder.url(httpUrl.build());
         _requestBuilder.method("POST", body);
-        _requestBuilder.headers(Headers.of(this.clientOptions.headers(null)));
+        _requestBuilder.headers(Headers.of(this.clientOptions.headers((RequestOptions) null)));
         Request okhttpRequest = _requestBuilder.build();
         OkHttpClient client = clientOptions.httpClient();
         CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> future = new CompletableFuture<>();
-        client.newCall(okhttpRequest).enqueue(new Callback() {
+        RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
+        okhttpCall.enqueue(new Callback() {
             @Override
             public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                 try (ResponseBody responseBody = response.body()) {
@@ -244,22 +312,26 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 422:
                                 future.completeExceptionally(new UnprocessableEntityError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnprocessableEntityErrorBody.class),
                                         response));
                                 return;
                             case 429:
                                 future.completeExceptionally(new TooManyRequestsError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, GatewayTimeoutErrorBody.class),
                                         response));
                                 return;
                             case 498:
                                 future.completeExceptionally(new InvalidTokenError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, ForbiddenErrorBody.class),
                                         response));
                                 return;
                             case 499:
                                 future.completeExceptionally(new ClientClosedRequestError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, InternalServerErrorBody.class),
                                         response));
                                 return;
                             case 500:
@@ -269,7 +341,8 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 501:
                                 future.completeExceptionally(new NotImplementedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, NotImplementedErrorBody.class),
                                         response));
                                 return;
                             case 503:
@@ -279,7 +352,8 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 504:
                                 future.completeExceptionally(new GatewayTimeoutError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, InvalidTokenErrorBody.class),
                                         response));
                                 return;
                         }
@@ -290,6 +364,9 @@ public class AsyncRawTranscriptionsClient {
                     future.completeExceptionally(new CohereApiException(
                             "Error with status code " + response.code(), response.code(), errorBody, response));
                     return;
+                } catch (JsonProcessingException e) {
+                    future.completeExceptionally(
+                            new CohereException("Failed to deserialize response: " + e.getMessage(), e));
                 } catch (IOException e) {
                     future.completeExceptionally(new CohereException("Network error executing HTTP request", e));
                 }
@@ -300,26 +377,55 @@ public class AsyncRawTranscriptionsClient {
                 future.completeExceptionally(new CohereException("Network error executing HTTP request", e));
             }
         });
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                okhttpCall.cancel();
+            }
+        });
         return future;
     }
 
     public CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> create(
-            InputStream stream, String filename, MediaType mediaType) {
+            TranscriptionsCreateRequest request, InputStream stream, String filename, MediaType mediaType) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v2/audio/transcriptions");
         FileStream fs = new FileStream(stream, filename, mediaType);
         MultipartBody.Builder multipartBodyBuilder = new MultipartBody.Builder().setType(MultipartBody.FORM);
-        multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        try {
+            multipartBodyBuilder.addFormDataPart("model", request.getModel());
+            multipartBodyBuilder.addFormDataPart("language", request.getLanguage());
+            if (request.getTemperature().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "temperature", request.getTemperature().get().toString());
+            }
+            if (request.getResponseFormat().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "response_format", request.getResponseFormat().get().toString());
+            }
+            if (request.getTimestampGranularities().isPresent()) {
+                request.getTimestampGranularities().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                });
+            }
+            if (request.getTranscriptMode().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "transcript_mode", request.getTranscriptMode().get().toString());
+            }
+            multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         RequestBody body = multipartBodyBuilder.build();
         Request.Builder _requestBuilder = new Request.Builder();
         _requestBuilder.url(httpUrl.build());
         _requestBuilder.method("POST", body);
-        _requestBuilder.headers(Headers.of(this.clientOptions.headers(null)));
+        _requestBuilder.headers(Headers.of(this.clientOptions.headers((RequestOptions) null)));
         Request okhttpRequest = _requestBuilder.build();
         OkHttpClient client = clientOptions.httpClient();
         CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> future = new CompletableFuture<>();
-        client.newCall(okhttpRequest).enqueue(new Callback() {
+        RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
+        okhttpCall.enqueue(new Callback() {
             @Override
             public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                 try (ResponseBody responseBody = response.body()) {
@@ -355,22 +461,26 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 422:
                                 future.completeExceptionally(new UnprocessableEntityError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnprocessableEntityErrorBody.class),
                                         response));
                                 return;
                             case 429:
                                 future.completeExceptionally(new TooManyRequestsError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, GatewayTimeoutErrorBody.class),
                                         response));
                                 return;
                             case 498:
                                 future.completeExceptionally(new InvalidTokenError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, ForbiddenErrorBody.class),
                                         response));
                                 return;
                             case 499:
                                 future.completeExceptionally(new ClientClosedRequestError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, InternalServerErrorBody.class),
                                         response));
                                 return;
                             case 500:
@@ -380,7 +490,8 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 501:
                                 future.completeExceptionally(new NotImplementedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, NotImplementedErrorBody.class),
                                         response));
                                 return;
                             case 503:
@@ -390,7 +501,8 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 504:
                                 future.completeExceptionally(new GatewayTimeoutError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, InvalidTokenErrorBody.class),
                                         response));
                                 return;
                         }
@@ -401,6 +513,9 @@ public class AsyncRawTranscriptionsClient {
                     future.completeExceptionally(new CohereApiException(
                             "Error with status code " + response.code(), response.code(), errorBody, response));
                     return;
+                } catch (JsonProcessingException e) {
+                    future.completeExceptionally(
+                            new CohereException("Failed to deserialize response: " + e.getMessage(), e));
                 } catch (IOException e) {
                     future.completeExceptionally(new CohereException("Network error executing HTTP request", e));
                 }
@@ -411,11 +526,16 @@ public class AsyncRawTranscriptionsClient {
                 future.completeExceptionally(new CohereException("Network error executing HTTP request", e));
             }
         });
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                okhttpCall.cancel();
+            }
+        });
         return future;
     }
 
     public CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> create(
-            InputStream stream, String filename, RequestOptions requestOptions) {
+            TranscriptionsCreateRequest request, InputStream stream, String filename, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v2/audio/transcriptions");
@@ -426,7 +546,30 @@ public class AsyncRawTranscriptionsClient {
         }
         FileStream fs = new FileStream(stream, filename, null);
         MultipartBody.Builder multipartBodyBuilder = new MultipartBody.Builder().setType(MultipartBody.FORM);
-        multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        try {
+            multipartBodyBuilder.addFormDataPart("model", request.getModel());
+            multipartBodyBuilder.addFormDataPart("language", request.getLanguage());
+            if (request.getTemperature().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "temperature", request.getTemperature().get().toString());
+            }
+            if (request.getResponseFormat().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "response_format", request.getResponseFormat().get().toString());
+            }
+            if (request.getTimestampGranularities().isPresent()) {
+                request.getTimestampGranularities().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                });
+            }
+            if (request.getTranscriptMode().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "transcript_mode", request.getTranscriptMode().get().toString());
+            }
+            multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         RequestBody body = multipartBodyBuilder.build();
         Request.Builder _requestBuilder = new Request.Builder();
         _requestBuilder.url(httpUrl.build());
@@ -437,8 +580,18 @@ public class AsyncRawTranscriptionsClient {
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
         }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
         CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> future = new CompletableFuture<>();
-        client.newCall(okhttpRequest).enqueue(new Callback() {
+        RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
+        okhttpCall.enqueue(new Callback() {
             @Override
             public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                 try (ResponseBody responseBody = response.body()) {
@@ -474,22 +627,26 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 422:
                                 future.completeExceptionally(new UnprocessableEntityError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnprocessableEntityErrorBody.class),
                                         response));
                                 return;
                             case 429:
                                 future.completeExceptionally(new TooManyRequestsError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, GatewayTimeoutErrorBody.class),
                                         response));
                                 return;
                             case 498:
                                 future.completeExceptionally(new InvalidTokenError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, ForbiddenErrorBody.class),
                                         response));
                                 return;
                             case 499:
                                 future.completeExceptionally(new ClientClosedRequestError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, InternalServerErrorBody.class),
                                         response));
                                 return;
                             case 500:
@@ -499,7 +656,8 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 501:
                                 future.completeExceptionally(new NotImplementedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, NotImplementedErrorBody.class),
                                         response));
                                 return;
                             case 503:
@@ -509,7 +667,8 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 504:
                                 future.completeExceptionally(new GatewayTimeoutError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, InvalidTokenErrorBody.class),
                                         response));
                                 return;
                         }
@@ -520,6 +679,9 @@ public class AsyncRawTranscriptionsClient {
                     future.completeExceptionally(new CohereApiException(
                             "Error with status code " + response.code(), response.code(), errorBody, response));
                     return;
+                } catch (JsonProcessingException e) {
+                    future.completeExceptionally(
+                            new CohereException("Failed to deserialize response: " + e.getMessage(), e));
                 } catch (IOException e) {
                     future.completeExceptionally(new CohereException("Network error executing HTTP request", e));
                 }
@@ -530,11 +692,20 @@ public class AsyncRawTranscriptionsClient {
                 future.completeExceptionally(new CohereException("Network error executing HTTP request", e));
             }
         });
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                okhttpCall.cancel();
+            }
+        });
         return future;
     }
 
     public CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> create(
-            InputStream stream, String filename, MediaType mediaType, RequestOptions requestOptions) {
+            TranscriptionsCreateRequest request,
+            InputStream stream,
+            String filename,
+            MediaType mediaType,
+            RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v2/audio/transcriptions");
@@ -545,7 +716,30 @@ public class AsyncRawTranscriptionsClient {
         }
         FileStream fs = new FileStream(stream, filename, mediaType);
         MultipartBody.Builder multipartBodyBuilder = new MultipartBody.Builder().setType(MultipartBody.FORM);
-        multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        try {
+            multipartBodyBuilder.addFormDataPart("model", request.getModel());
+            multipartBodyBuilder.addFormDataPart("language", request.getLanguage());
+            if (request.getTemperature().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "temperature", request.getTemperature().get().toString());
+            }
+            if (request.getResponseFormat().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "response_format", request.getResponseFormat().get().toString());
+            }
+            if (request.getTimestampGranularities().isPresent()) {
+                request.getTimestampGranularities().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                });
+            }
+            if (request.getTranscriptMode().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "transcript_mode", request.getTranscriptMode().get().toString());
+            }
+            multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         RequestBody body = multipartBodyBuilder.build();
         Request.Builder _requestBuilder = new Request.Builder();
         _requestBuilder.url(httpUrl.build());
@@ -556,8 +750,18 @@ public class AsyncRawTranscriptionsClient {
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
         }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
         CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> future = new CompletableFuture<>();
-        client.newCall(okhttpRequest).enqueue(new Callback() {
+        RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
+        okhttpCall.enqueue(new Callback() {
             @Override
             public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                 try (ResponseBody responseBody = response.body()) {
@@ -593,22 +797,26 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 422:
                                 future.completeExceptionally(new UnprocessableEntityError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnprocessableEntityErrorBody.class),
                                         response));
                                 return;
                             case 429:
                                 future.completeExceptionally(new TooManyRequestsError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, GatewayTimeoutErrorBody.class),
                                         response));
                                 return;
                             case 498:
                                 future.completeExceptionally(new InvalidTokenError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, ForbiddenErrorBody.class),
                                         response));
                                 return;
                             case 499:
                                 future.completeExceptionally(new ClientClosedRequestError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, InternalServerErrorBody.class),
                                         response));
                                 return;
                             case 500:
@@ -618,7 +826,8 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 501:
                                 future.completeExceptionally(new NotImplementedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, NotImplementedErrorBody.class),
                                         response));
                                 return;
                             case 503:
@@ -628,7 +837,8 @@ public class AsyncRawTranscriptionsClient {
                                 return;
                             case 504:
                                 future.completeExceptionally(new GatewayTimeoutError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, InvalidTokenErrorBody.class),
                                         response));
                                 return;
                         }
@@ -639,6 +849,9 @@ public class AsyncRawTranscriptionsClient {
                     future.completeExceptionally(new CohereApiException(
                             "Error with status code " + response.code(), response.code(), errorBody, response));
                     return;
+                } catch (JsonProcessingException e) {
+                    future.completeExceptionally(
+                            new CohereException("Failed to deserialize response: " + e.getMessage(), e));
                 } catch (IOException e) {
                     future.completeExceptionally(new CohereException("Network error executing HTTP request", e));
                 }
@@ -647,6 +860,11 @@ public class AsyncRawTranscriptionsClient {
             @Override
             public void onFailure(@NotNull Call call, @NotNull IOException e) {
                 future.completeExceptionally(new CohereException("Network error executing HTTP request", e));
+            }
+        });
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                okhttpCall.cancel();
             }
         });
         return future;

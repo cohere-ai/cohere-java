@@ -183,7 +183,6 @@ public final class EmbedByTypeResponse {
 
         private Optional<EmbedByTypeResponseResponseType> responseType = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -207,7 +206,6 @@ public final class EmbedByTypeResponse {
         }
 
         /**
-         * <p>An object with different embedding types. The length of each embedding type array will be the same as the length of the original <code>texts</code> array.</p>
          * <p>An object with different embedding types. The length of each embedding type array will be the same as the length of the original <code>texts</code> array.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -287,6 +285,19 @@ public final class EmbedByTypeResponse {
         @java.lang.Override
         public EmbedByTypeResponse build() {
             return new EmbedByTypeResponse(responseType, id, embeddings, texts, images, meta, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("response_type")
+                    || key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("embeddings")
+                    || key.equalsIgnoreCase("texts")
+                    || key.equalsIgnoreCase("images")
+                    || key.equalsIgnoreCase("meta")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

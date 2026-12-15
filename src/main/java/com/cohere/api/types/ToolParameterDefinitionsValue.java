@@ -132,7 +132,6 @@ public final class ToolParameterDefinitionsValue {
 
         private Optional<String> description = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -146,7 +145,6 @@ public final class ToolParameterDefinitionsValue {
         }
 
         /**
-         * <p>The type of the parameter. Must be a valid Python type.</p>
          * <p>The type of the parameter. Must be a valid Python type.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -200,6 +198,16 @@ public final class ToolParameterDefinitionsValue {
         @java.lang.Override
         public ToolParameterDefinitionsValue build() {
             return new ToolParameterDefinitionsValue(description, type, required, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("description")
+                    || key.equalsIgnoreCase("type")
+                    || key.equalsIgnoreCase("required")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

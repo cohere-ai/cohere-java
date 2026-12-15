@@ -96,7 +96,6 @@ public final class TokenizeResponse {
 
         private Optional<ApiMeta> meta = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -166,6 +165,16 @@ public final class TokenizeResponse {
 
         public TokenizeResponse build() {
             return new TokenizeResponse(tokens, tokenStrings, meta, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("tokens")
+                    || key.equalsIgnoreCase("token_strings")
+                    || key.equalsIgnoreCase("meta")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

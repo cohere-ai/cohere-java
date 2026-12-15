@@ -160,7 +160,6 @@ public final class ChatConnector {
 
         private Optional<String> userAccessToken = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -175,7 +174,6 @@ public final class ChatConnector {
         }
 
         /**
-         * <p>The identifier of the connector.</p>
          * <p>The identifier of the connector.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -253,6 +251,17 @@ public final class ChatConnector {
         @java.lang.Override
         public ChatConnector build() {
             return new ChatConnector(id, userAccessToken, continueOnFailure, options, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("user_access_token")
+                    || key.equalsIgnoreCase("continue_on_failure")
+                    || key.equalsIgnoreCase("options")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

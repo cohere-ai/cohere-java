@@ -68,7 +68,6 @@ public final class ClassifyDataMetrics {
     public static final class Builder {
         private Optional<List<LabelMetric>> labelMetrics = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -91,6 +90,14 @@ public final class ClassifyDataMetrics {
 
         public ClassifyDataMetrics build() {
             return new ClassifyDataMetrics(labelMetrics, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("label_metrics")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

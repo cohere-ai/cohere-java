@@ -43,23 +43,29 @@ public class TranscriptionsClient {
         return this.rawClient.create(file, request, requestOptions).body();
     }
 
-    public AudioTranscriptionsCreateResponse create(InputStream stream, String filename) {
-        return this.rawClient.create(stream, filename).body();
-    }
-
-    public AudioTranscriptionsCreateResponse create(InputStream stream, String filename, MediaType mediaType) {
-        return this.rawClient.create(stream, filename, mediaType).body();
+    public AudioTranscriptionsCreateResponse create(
+            TranscriptionsCreateRequest request, InputStream stream, String filename) {
+        return this.rawClient.create(request, stream, filename).body();
     }
 
     public AudioTranscriptionsCreateResponse create(
-            InputStream stream, String filename, RequestOptions requestOptions) {
-        return this.rawClient.create(stream, filename, requestOptions).body();
+            TranscriptionsCreateRequest request, InputStream stream, String filename, MediaType mediaType) {
+        return this.rawClient.create(request, stream, filename, mediaType).body();
     }
 
     public AudioTranscriptionsCreateResponse create(
-            InputStream stream, String filename, MediaType mediaType, RequestOptions requestOptions) {
+            TranscriptionsCreateRequest request, InputStream stream, String filename, RequestOptions requestOptions) {
+        return this.rawClient.create(request, stream, filename, requestOptions).body();
+    }
+
+    public AudioTranscriptionsCreateResponse create(
+            TranscriptionsCreateRequest request,
+            InputStream stream,
+            String filename,
+            MediaType mediaType,
+            RequestOptions requestOptions) {
         return this.rawClient
-                .create(stream, filename, mediaType, requestOptions)
+                .create(request, stream, filename, mediaType, requestOptions)
                 .body();
     }
 }

@@ -80,7 +80,6 @@ public final class DocumentContent {
     public static final class Builder implements DocumentStage, _FinalStage {
         private Document document;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -101,6 +100,14 @@ public final class DocumentContent {
         @java.lang.Override
         public DocumentContent build() {
             return new DocumentContent(document, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("document")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

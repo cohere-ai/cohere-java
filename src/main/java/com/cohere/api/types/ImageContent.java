@@ -80,7 +80,6 @@ public final class ImageContent {
     public static final class Builder implements ImageUrlStage, _FinalStage {
         private ImageUrl imageUrl;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -101,6 +100,14 @@ public final class ImageContent {
         @java.lang.Override
         public ImageContent build() {
             return new ImageContent(imageUrl, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("image_url")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

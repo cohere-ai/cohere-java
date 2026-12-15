@@ -83,7 +83,6 @@ public final class ChatToolCallsGenerationEvent implements IChatStreamEvent {
 
         private List<ToolCall> toolCalls = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -131,6 +130,14 @@ public final class ChatToolCallsGenerationEvent implements IChatStreamEvent {
 
         public ChatToolCallsGenerationEvent build() {
             return new ChatToolCallsGenerationEvent(text, toolCalls, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("text") || key.equalsIgnoreCase("tool_calls")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

@@ -114,7 +114,6 @@ public final class AssistantMessageResponse {
 
         private Optional<List<Citation>> citations = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -176,6 +175,18 @@ public final class AssistantMessageResponse {
 
         public AssistantMessageResponse build() {
             return new AssistantMessageResponse(toolCalls, toolPlan, content, citations, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("role")
+                    || key.equalsIgnoreCase("tool_calls")
+                    || key.equalsIgnoreCase("tool_plan")
+                    || key.equalsIgnoreCase("content")
+                    || key.equalsIgnoreCase("citations")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

@@ -115,7 +115,6 @@ public final class GenerateStreamEndResponse {
 
         private Optional<String> prompt = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -164,6 +163,14 @@ public final class GenerateStreamEndResponse {
         @java.lang.Override
         public GenerateStreamEndResponse build() {
             return new GenerateStreamEndResponse(id, prompt, generations, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("prompt") || key.equalsIgnoreCase("generations")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

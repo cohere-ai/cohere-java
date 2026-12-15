@@ -172,7 +172,6 @@ public final class EmbedFloatsResponse {
 
         private List<List<Double>> embeddings = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -300,6 +299,18 @@ public final class EmbedFloatsResponse {
         @java.lang.Override
         public EmbedFloatsResponse build() {
             return new EmbedFloatsResponse(id, embeddings, texts, images, meta, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("embeddings")
+                    || key.equalsIgnoreCase("texts")
+                    || key.equalsIgnoreCase("images")
+                    || key.equalsIgnoreCase("meta")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

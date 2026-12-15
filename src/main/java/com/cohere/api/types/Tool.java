@@ -150,7 +150,6 @@ public final class Tool {
 
         private Optional<Map<String, ToolParameterDefinitionsValue>> parameterDefinitions = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -165,7 +164,6 @@ public final class Tool {
 
         /**
          * <p>The name of the tool to be called. Valid names contain only the characters <code>a-z</code>, <code>A-Z</code>, <code>0-9</code>, <code>_</code> and must not begin with a digit.</p>
-         * <p>The name of the tool to be called. Valid names contain only the characters <code>a-z</code>, <code>A-Z</code>, <code>0-9</code>, <code>_</code> and must not begin with a digit.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -176,7 +174,6 @@ public final class Tool {
         }
 
         /**
-         * <p>The description of what the tool does, the model uses the description to choose when and how to call the function.</p>
          * <p>The description of what the tool does, the model uses the description to choose when and how to call the function.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -227,6 +224,16 @@ public final class Tool {
         @java.lang.Override
         public Tool build() {
             return new Tool(name, description, parameterDefinitions, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("description")
+                    || key.equalsIgnoreCase("parameter_definitions")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

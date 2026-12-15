@@ -7,15 +7,15 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class CitationOptionsMode {
+    public static final CitationOptionsMode DISABLED = new CitationOptionsMode(Value.DISABLED, "DISABLED");
+
     public static final CitationOptionsMode FAST = new CitationOptionsMode(Value.FAST, "FAST");
 
-    public static final CitationOptionsMode DISABLED = new CitationOptionsMode(Value.DISABLED, "DISABLED");
+    public static final CitationOptionsMode ACCURATE = new CitationOptionsMode(Value.ACCURATE, "ACCURATE");
 
     public static final CitationOptionsMode ENABLED = new CitationOptionsMode(Value.ENABLED, "ENABLED");
 
     public static final CitationOptionsMode OFF = new CitationOptionsMode(Value.OFF, "OFF");
-
-    public static final CitationOptionsMode ACCURATE = new CitationOptionsMode(Value.ACCURATE, "ACCURATE");
 
     private final Value value;
 
@@ -49,16 +49,16 @@ public final class CitationOptionsMode {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case FAST:
-                return visitor.visitFast();
             case DISABLED:
                 return visitor.visitDisabled();
+            case FAST:
+                return visitor.visitFast();
+            case ACCURATE:
+                return visitor.visitAccurate();
             case ENABLED:
                 return visitor.visitEnabled();
             case OFF:
                 return visitor.visitOff();
-            case ACCURATE:
-                return visitor.visitAccurate();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -68,16 +68,16 @@ public final class CitationOptionsMode {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static CitationOptionsMode valueOf(String value) {
         switch (value) {
-            case "FAST":
-                return FAST;
             case "DISABLED":
                 return DISABLED;
+            case "FAST":
+                return FAST;
+            case "ACCURATE":
+                return ACCURATE;
             case "ENABLED":
                 return ENABLED;
             case "OFF":
                 return OFF;
-            case "ACCURATE":
-                return ACCURATE;
             default:
                 return new CitationOptionsMode(Value.UNKNOWN, value);
         }

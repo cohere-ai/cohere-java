@@ -86,7 +86,6 @@ public final class ChatStreamStartEvent implements IChatStreamEvent {
     public static final class Builder implements GenerationIdStage, _FinalStage {
         private String generationId;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -98,7 +97,6 @@ public final class ChatStreamStartEvent implements IChatStreamEvent {
         }
 
         /**
-         * <p>Unique identifier for the generated reply. Useful for submitting feedback.</p>
          * <p>Unique identifier for the generated reply. Useful for submitting feedback.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -112,6 +110,14 @@ public final class ChatStreamStartEvent implements IChatStreamEvent {
         @java.lang.Override
         public ChatStreamStartEvent build() {
             return new ChatStreamStartEvent(generationId, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("generation_id")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

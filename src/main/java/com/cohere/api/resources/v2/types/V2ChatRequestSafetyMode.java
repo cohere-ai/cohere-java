@@ -9,10 +9,10 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public final class V2ChatRequestSafetyMode {
     public static final V2ChatRequestSafetyMode OFF = new V2ChatRequestSafetyMode(Value.OFF, "OFF");
 
-    public static final V2ChatRequestSafetyMode STRICT = new V2ChatRequestSafetyMode(Value.STRICT, "STRICT");
-
     public static final V2ChatRequestSafetyMode CONTEXTUAL =
             new V2ChatRequestSafetyMode(Value.CONTEXTUAL, "CONTEXTUAL");
+
+    public static final V2ChatRequestSafetyMode STRICT = new V2ChatRequestSafetyMode(Value.STRICT, "STRICT");
 
     private final Value value;
 
@@ -49,10 +49,10 @@ public final class V2ChatRequestSafetyMode {
         switch (value) {
             case OFF:
                 return visitor.visitOff();
-            case STRICT:
-                return visitor.visitStrict();
             case CONTEXTUAL:
                 return visitor.visitContextual();
+            case STRICT:
+                return visitor.visitStrict();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -64,10 +64,10 @@ public final class V2ChatRequestSafetyMode {
         switch (value) {
             case "OFF":
                 return OFF;
-            case "STRICT":
-                return STRICT;
             case "CONTEXTUAL":
                 return CONTEXTUAL;
+            case "STRICT":
+                return STRICT;
             default:
                 return new V2ChatRequestSafetyMode(Value.UNKNOWN, value);
         }

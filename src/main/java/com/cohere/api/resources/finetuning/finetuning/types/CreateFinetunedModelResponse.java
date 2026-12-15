@@ -71,7 +71,6 @@ public final class CreateFinetunedModelResponse {
     public static final class Builder {
         private Optional<FinetunedModel> finetunedModel = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -97,6 +96,14 @@ public final class CreateFinetunedModelResponse {
 
         public CreateFinetunedModelResponse build() {
             return new CreateFinetunedModelResponse(finetunedModel, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("finetuned_model")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

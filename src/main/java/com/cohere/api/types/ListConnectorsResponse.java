@@ -83,7 +83,6 @@ public final class ListConnectorsResponse {
 
         private Optional<Double> totalCount = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -131,6 +130,14 @@ public final class ListConnectorsResponse {
 
         public ListConnectorsResponse build() {
             return new ListConnectorsResponse(connectors, totalCount, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("connectors") || key.equalsIgnoreCase("total_count")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

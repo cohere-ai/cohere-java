@@ -149,7 +149,6 @@ public final class Image {
 
         private long bitDepth;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -165,7 +164,6 @@ public final class Image {
 
         /**
          * <p>Width of the image in pixels</p>
-         * <p>Width of the image in pixels</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -176,7 +174,6 @@ public final class Image {
         }
 
         /**
-         * <p>Height of the image in pixels</p>
          * <p>Height of the image in pixels</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -189,7 +186,6 @@ public final class Image {
 
         /**
          * <p>Format of the image</p>
-         * <p>Format of the image</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -200,7 +196,6 @@ public final class Image {
         }
 
         /**
-         * <p>Bit depth of the image</p>
          * <p>Bit depth of the image</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -214,6 +209,17 @@ public final class Image {
         @java.lang.Override
         public Image build() {
             return new Image(width, height, format, bitDepth, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("width")
+                    || key.equalsIgnoreCase("height")
+                    || key.equalsIgnoreCase("format")
+                    || key.equalsIgnoreCase("bit_depth")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

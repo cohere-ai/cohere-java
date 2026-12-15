@@ -4,20 +4,21 @@
 package com.cohere.api.errors;
 
 import com.cohere.api.core.CohereApiException;
+import com.cohere.api.types.NotImplementedErrorBody;
 import okhttp3.Response;
 
 public final class NotImplementedError extends CohereApiException {
     /**
      * The body of the response that triggered the exception.
      */
-    private final Object body;
+    private final NotImplementedErrorBody body;
 
-    public NotImplementedError(Object body) {
+    public NotImplementedError(NotImplementedErrorBody body) {
         super("NotImplementedError", 501, body);
         this.body = body;
     }
 
-    public NotImplementedError(Object body, Response rawResponse) {
+    public NotImplementedError(NotImplementedErrorBody body, Response rawResponse) {
         super("NotImplementedError", 501, body, rawResponse);
         this.body = body;
     }
@@ -26,7 +27,7 @@ public final class NotImplementedError extends CohereApiException {
      * @return the body
      */
     @java.lang.Override
-    public Object body() {
+    public NotImplementedErrorBody body() {
         return this.body;
     }
 }

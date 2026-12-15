@@ -97,7 +97,6 @@ public final class ChatToolCallsChunkEvent implements IChatStreamEvent {
 
         private Optional<String> text = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -132,6 +131,14 @@ public final class ChatToolCallsChunkEvent implements IChatStreamEvent {
         @java.lang.Override
         public ChatToolCallsChunkEvent build() {
             return new ChatToolCallsChunkEvent(toolCallDelta, text, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("tool_call_delta") || key.equalsIgnoreCase("text")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

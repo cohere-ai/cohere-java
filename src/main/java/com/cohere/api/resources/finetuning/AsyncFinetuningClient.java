@@ -4,6 +4,7 @@
 package com.cohere.api.resources.finetuning;
 
 import com.cohere.api.core.ClientOptions;
+import com.cohere.api.core.CohereHttpResponse;
 import com.cohere.api.core.RequestOptions;
 import com.cohere.api.resources.finetuning.finetuning.types.CreateFinetunedModelResponse;
 import com.cohere.api.resources.finetuning.finetuning.types.FinetunedModel;
@@ -40,14 +41,30 @@ public class AsyncFinetuningClient {
      * Returns a list of fine-tuned models that the user has access to.
      */
     public CompletableFuture<ListFinetunedModelsResponse> listFinetunedModels() {
-        return this.rawClient.listFinetunedModels().thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListFinetunedModelsResponse>> rawFuture =
+                this.rawClient.listFinetunedModels();
+        CompletableFuture<ListFinetunedModelsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Returns a list of fine-tuned models that the user has access to.
      */
     public CompletableFuture<ListFinetunedModelsResponse> listFinetunedModels(RequestOptions requestOptions) {
-        return this.rawClient.listFinetunedModels(requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListFinetunedModelsResponse>> rawFuture =
+                this.rawClient.listFinetunedModels(requestOptions);
+        CompletableFuture<ListFinetunedModelsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -55,7 +72,15 @@ public class AsyncFinetuningClient {
      */
     public CompletableFuture<ListFinetunedModelsResponse> listFinetunedModels(
             FinetuningListFinetunedModelsRequest request) {
-        return this.rawClient.listFinetunedModels(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListFinetunedModelsResponse>> rawFuture =
+                this.rawClient.listFinetunedModels(request);
+        CompletableFuture<ListFinetunedModelsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -63,14 +88,30 @@ public class AsyncFinetuningClient {
      */
     public CompletableFuture<ListFinetunedModelsResponse> listFinetunedModels(
             FinetuningListFinetunedModelsRequest request, RequestOptions requestOptions) {
-        return this.rawClient.listFinetunedModels(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListFinetunedModelsResponse>> rawFuture =
+                this.rawClient.listFinetunedModels(request, requestOptions);
+        CompletableFuture<ListFinetunedModelsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Creates a new fine-tuned model. The model will be trained on the dataset specified in the request body. The training process may take some time, and the model will be available once the training is complete.
      */
     public CompletableFuture<CreateFinetunedModelResponse> createFinetunedModel(FinetunedModel request) {
-        return this.rawClient.createFinetunedModel(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<CreateFinetunedModelResponse>> rawFuture =
+                this.rawClient.createFinetunedModel(request);
+        CompletableFuture<CreateFinetunedModelResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -78,21 +119,45 @@ public class AsyncFinetuningClient {
      */
     public CompletableFuture<CreateFinetunedModelResponse> createFinetunedModel(
             FinetunedModel request, RequestOptions requestOptions) {
-        return this.rawClient.createFinetunedModel(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<CreateFinetunedModelResponse>> rawFuture =
+                this.rawClient.createFinetunedModel(request, requestOptions);
+        CompletableFuture<CreateFinetunedModelResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Retrieve a fine-tuned model by its ID.
      */
     public CompletableFuture<GetFinetunedModelResponse> getFinetunedModel(String id) {
-        return this.rawClient.getFinetunedModel(id).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<GetFinetunedModelResponse>> rawFuture =
+                this.rawClient.getFinetunedModel(id);
+        CompletableFuture<GetFinetunedModelResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Retrieve a fine-tuned model by its ID.
      */
     public CompletableFuture<GetFinetunedModelResponse> getFinetunedModel(String id, RequestOptions requestOptions) {
-        return this.rawClient.getFinetunedModel(id, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<GetFinetunedModelResponse>> rawFuture =
+                this.rawClient.getFinetunedModel(id, requestOptions);
+        CompletableFuture<GetFinetunedModelResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -100,7 +165,14 @@ public class AsyncFinetuningClient {
      * This operation is irreversible.
      */
     public CompletableFuture<Map<String, Object>> deleteFinetunedModel(String id) {
-        return this.rawClient.deleteFinetunedModel(id).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Map<String, Object>>> rawFuture = this.rawClient.deleteFinetunedModel(id);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -108,7 +180,15 @@ public class AsyncFinetuningClient {
      * This operation is irreversible.
      */
     public CompletableFuture<Map<String, Object>> deleteFinetunedModel(String id, RequestOptions requestOptions) {
-        return this.rawClient.deleteFinetunedModel(id, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Map<String, Object>>> rawFuture =
+                this.rawClient.deleteFinetunedModel(id, requestOptions);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -116,7 +196,15 @@ public class AsyncFinetuningClient {
      */
     public CompletableFuture<UpdateFinetunedModelResponse> updateFinetunedModel(
             String id, FinetuningUpdateFinetunedModelRequest request) {
-        return this.rawClient.updateFinetunedModel(id, request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<UpdateFinetunedModelResponse>> rawFuture =
+                this.rawClient.updateFinetunedModel(id, request);
+        CompletableFuture<UpdateFinetunedModelResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -124,7 +212,15 @@ public class AsyncFinetuningClient {
      */
     public CompletableFuture<UpdateFinetunedModelResponse> updateFinetunedModel(
             String id, FinetuningUpdateFinetunedModelRequest request, RequestOptions requestOptions) {
-        return this.rawClient.updateFinetunedModel(id, request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<UpdateFinetunedModelResponse>> rawFuture =
+                this.rawClient.updateFinetunedModel(id, request, requestOptions);
+        CompletableFuture<UpdateFinetunedModelResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -133,7 +229,15 @@ public class AsyncFinetuningClient {
      * The list can be paginated using <code>page_size</code> and <code>page_token</code> parameters.
      */
     public CompletableFuture<ListEventsResponse> listEvents(String finetunedModelId) {
-        return this.rawClient.listEvents(finetunedModelId).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListEventsResponse>> rawFuture =
+                this.rawClient.listEvents(finetunedModelId);
+        CompletableFuture<ListEventsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -142,7 +246,15 @@ public class AsyncFinetuningClient {
      * The list can be paginated using <code>page_size</code> and <code>page_token</code> parameters.
      */
     public CompletableFuture<ListEventsResponse> listEvents(String finetunedModelId, RequestOptions requestOptions) {
-        return this.rawClient.listEvents(finetunedModelId, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListEventsResponse>> rawFuture =
+                this.rawClient.listEvents(finetunedModelId, requestOptions);
+        CompletableFuture<ListEventsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -152,7 +264,15 @@ public class AsyncFinetuningClient {
      */
     public CompletableFuture<ListEventsResponse> listEvents(
             String finetunedModelId, FinetuningListEventsRequest request) {
-        return this.rawClient.listEvents(finetunedModelId, request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListEventsResponse>> rawFuture =
+                this.rawClient.listEvents(finetunedModelId, request);
+        CompletableFuture<ListEventsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -162,9 +282,15 @@ public class AsyncFinetuningClient {
      */
     public CompletableFuture<ListEventsResponse> listEvents(
             String finetunedModelId, FinetuningListEventsRequest request, RequestOptions requestOptions) {
-        return this.rawClient
-                .listEvents(finetunedModelId, request, requestOptions)
-                .thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListEventsResponse>> rawFuture =
+                this.rawClient.listEvents(finetunedModelId, request, requestOptions);
+        CompletableFuture<ListEventsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -173,7 +299,15 @@ public class AsyncFinetuningClient {
      * The list can be paginated using <code>page_size</code> and <code>page_token</code> parameters.
      */
     public CompletableFuture<ListTrainingStepMetricsResponse> listTrainingStepMetrics(String finetunedModelId) {
-        return this.rawClient.listTrainingStepMetrics(finetunedModelId).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListTrainingStepMetricsResponse>> rawFuture =
+                this.rawClient.listTrainingStepMetrics(finetunedModelId);
+        CompletableFuture<ListTrainingStepMetricsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -183,9 +317,15 @@ public class AsyncFinetuningClient {
      */
     public CompletableFuture<ListTrainingStepMetricsResponse> listTrainingStepMetrics(
             String finetunedModelId, RequestOptions requestOptions) {
-        return this.rawClient
-                .listTrainingStepMetrics(finetunedModelId, requestOptions)
-                .thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListTrainingStepMetricsResponse>> rawFuture =
+                this.rawClient.listTrainingStepMetrics(finetunedModelId, requestOptions);
+        CompletableFuture<ListTrainingStepMetricsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -195,7 +335,15 @@ public class AsyncFinetuningClient {
      */
     public CompletableFuture<ListTrainingStepMetricsResponse> listTrainingStepMetrics(
             String finetunedModelId, FinetuningListTrainingStepMetricsRequest request) {
-        return this.rawClient.listTrainingStepMetrics(finetunedModelId, request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListTrainingStepMetricsResponse>> rawFuture =
+                this.rawClient.listTrainingStepMetrics(finetunedModelId, request);
+        CompletableFuture<ListTrainingStepMetricsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -205,8 +353,14 @@ public class AsyncFinetuningClient {
      */
     public CompletableFuture<ListTrainingStepMetricsResponse> listTrainingStepMetrics(
             String finetunedModelId, FinetuningListTrainingStepMetricsRequest request, RequestOptions requestOptions) {
-        return this.rawClient
-                .listTrainingStepMetrics(finetunedModelId, request, requestOptions)
-                .thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListTrainingStepMetricsResponse>> rawFuture =
+                this.rawClient.listTrainingStepMetrics(finetunedModelId, request, requestOptions);
+        CompletableFuture<ListTrainingStepMetricsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 }

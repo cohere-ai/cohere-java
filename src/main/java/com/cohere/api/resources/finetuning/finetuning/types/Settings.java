@@ -178,7 +178,6 @@ public final class Settings {
 
         private Optional<Hyperparameters> hyperparameters = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -195,7 +194,6 @@ public final class Settings {
 
         /**
          * <p>The base model to fine-tune.</p>
-         * <p>The base model to fine-tune.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -206,7 +204,6 @@ public final class Settings {
         }
 
         /**
-         * <p>The data used for training and evaluating the fine-tuned model.</p>
          * <p>The data used for training and evaluating the fine-tuned model.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -280,6 +277,18 @@ public final class Settings {
         @java.lang.Override
         public Settings build() {
             return new Settings(baseModel, datasetId, hyperparameters, multiLabel, wandb, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("base_model")
+                    || key.equalsIgnoreCase("dataset_id")
+                    || key.equalsIgnoreCase("hyperparameters")
+                    || key.equalsIgnoreCase("multi_label")
+                    || key.equalsIgnoreCase("wandb")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

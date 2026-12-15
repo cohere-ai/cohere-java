@@ -144,7 +144,6 @@ public final class GenerateStreamError implements IGenerateStreamEvent {
 
         private Optional<Integer> index = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -173,7 +172,6 @@ public final class GenerateStreamError implements IGenerateStreamEvent {
         }
 
         /**
-         * <p>Error message</p>
          * <p>Error message</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -207,6 +205,17 @@ public final class GenerateStreamError implements IGenerateStreamEvent {
         @java.lang.Override
         public GenerateStreamError build() {
             return new GenerateStreamError(index, isFinished, finishReason, err, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("index")
+                    || key.equalsIgnoreCase("is_finished")
+                    || key.equalsIgnoreCase("finish_reason")
+                    || key.equalsIgnoreCase("err")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -178,7 +178,6 @@ public final class ConnectorOAuth {
 
         private Optional<String> clientId = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -195,7 +194,6 @@ public final class ConnectorOAuth {
 
         /**
          * <p>The OAuth 2.0 /authorize endpoint to use when users authorize the connector.</p>
-         * <p>The OAuth 2.0 /authorize endpoint to use when users authorize the connector.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -206,7 +204,6 @@ public final class ConnectorOAuth {
         }
 
         /**
-         * <p>The OAuth 2.0 /token endpoint to use when users authorize the connector.</p>
          * <p>The OAuth 2.0 /token endpoint to use when users authorize the connector.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -280,6 +277,18 @@ public final class ConnectorOAuth {
         @java.lang.Override
         public ConnectorOAuth build() {
             return new ConnectorOAuth(clientId, clientSecret, authorizeUrl, tokenUrl, scope, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("client_id")
+                    || key.equalsIgnoreCase("client_secret")
+                    || key.equalsIgnoreCase("authorize_url")
+                    || key.equalsIgnoreCase("token_url")
+                    || key.equalsIgnoreCase("scope")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

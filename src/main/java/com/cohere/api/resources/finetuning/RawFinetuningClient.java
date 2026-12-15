@@ -3,14 +3,17 @@
  */
 package com.cohere.api.resources.finetuning;
 
+import com.cohere.api.core.BodyProperties;
 import com.cohere.api.core.ClientOptions;
 import com.cohere.api.core.CohereApiException;
 import com.cohere.api.core.CohereException;
 import com.cohere.api.core.CohereHttpResponse;
 import com.cohere.api.core.MediaTypes;
 import com.cohere.api.core.ObjectMappers;
+import com.cohere.api.core.PathSegments;
 import com.cohere.api.core.QueryStringMapper;
 import com.cohere.api.core.RequestOptions;
+import com.cohere.api.core.RetryInterceptor;
 import com.cohere.api.errors.BadRequestError;
 import com.cohere.api.errors.ForbiddenError;
 import com.cohere.api.errors.InternalServerError;
@@ -106,6 +109,15 @@ public class RawFinetuningClient {
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
         }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
@@ -141,6 +153,8 @@ public class RawFinetuningClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new CohereApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new CohereException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new CohereException("Network error executing HTTP request", e);
         }
@@ -169,7 +183,9 @@ public class RawFinetuningClient {
         RequestBody body;
         try {
             body = RequestBody.create(
-                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(BodyProperties.merge(
+                            request, requestOptions != null ? requestOptions.getBodyProperties() : null)),
+                    MediaTypes.APPLICATION_JSON);
         } catch (JsonProcessingException e) {
             throw new CohereException("Failed to serialize request", e);
         }
@@ -183,6 +199,15 @@ public class RawFinetuningClient {
         OkHttpClient client = clientOptions.httpClient();
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
@@ -219,6 +244,8 @@ public class RawFinetuningClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new CohereApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new CohereException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new CohereException("Network error executing HTTP request", e);
         }
@@ -238,7 +265,7 @@ public class RawFinetuningClient {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v1/finetuning/finetuned-models")
-                .addPathSegment(id);
+                .addPathSegment(PathSegments.validate(id));
         if (requestOptions != null) {
             requestOptions.getQueryParameters().forEach((_key, _value) -> {
                 httpUrl.addQueryParameter(_key, _value);
@@ -253,6 +280,15 @@ public class RawFinetuningClient {
         OkHttpClient client = clientOptions.httpClient();
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
@@ -289,6 +325,8 @@ public class RawFinetuningClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new CohereApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new CohereException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new CohereException("Network error executing HTTP request", e);
         }
@@ -310,7 +348,7 @@ public class RawFinetuningClient {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v1/finetuning/finetuned-models")
-                .addPathSegment(id);
+                .addPathSegment(PathSegments.validate(id));
         if (requestOptions != null) {
             requestOptions.getQueryParameters().forEach((_key, _value) -> {
                 httpUrl.addQueryParameter(_key, _value);
@@ -318,13 +356,25 @@ public class RawFinetuningClient {
         }
         Request okhttpRequest = new Request.Builder()
                 .url(httpUrl.build())
-                .method("DELETE", null)
+                .method(
+                        "DELETE",
+                        BodyProperties.toRequestBody(
+                                requestOptions != null ? requestOptions.getBodyProperties() : null, null))
                 .headers(Headers.of(clientOptions.headers(requestOptions)))
                 .addHeader("Accept", "application/json")
                 .build();
         OkHttpClient client = clientOptions.httpClient();
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
@@ -362,6 +412,8 @@ public class RawFinetuningClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new CohereApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new CohereException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new CohereException("Network error executing HTTP request", e);
         }
@@ -383,7 +435,7 @@ public class RawFinetuningClient {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v1/finetuning/finetuned-models")
-                .addPathSegment(id);
+                .addPathSegment(PathSegments.validate(id));
         if (requestOptions != null) {
             requestOptions.getQueryParameters().forEach((_key, _value) -> {
                 httpUrl.addQueryParameter(_key, _value);
@@ -392,7 +444,9 @@ public class RawFinetuningClient {
         RequestBody body;
         try {
             body = RequestBody.create(
-                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(BodyProperties.merge(
+                            request, requestOptions != null ? requestOptions.getBodyProperties() : null)),
+                    MediaTypes.APPLICATION_JSON);
         } catch (JsonProcessingException e) {
             throw new CohereException("Failed to serialize request", e);
         }
@@ -406,6 +460,15 @@ public class RawFinetuningClient {
         OkHttpClient client = clientOptions.httpClient();
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
@@ -442,6 +505,8 @@ public class RawFinetuningClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new CohereApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new CohereException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new CohereException("Network error executing HTTP request", e);
         }
@@ -487,7 +552,7 @@ public class RawFinetuningClient {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v1/finetuning/finetuned-models")
-                .addPathSegment(finetunedModelId)
+                .addPathSegment(PathSegments.validate(finetunedModelId))
                 .addPathSegments("events");
         if (request.getPageSize().isPresent()) {
             QueryStringMapper.addQueryParameter(
@@ -515,6 +580,15 @@ public class RawFinetuningClient {
         OkHttpClient client = clientOptions.httpClient();
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
@@ -550,6 +624,8 @@ public class RawFinetuningClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new CohereApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new CohereException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new CohereException("Network error executing HTTP request", e);
         }
@@ -599,7 +675,7 @@ public class RawFinetuningClient {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v1/finetuning/finetuned-models")
-                .addPathSegment(finetunedModelId)
+                .addPathSegment(PathSegments.validate(finetunedModelId))
                 .addPathSegments("training-step-metrics");
         if (request.getPageSize().isPresent()) {
             QueryStringMapper.addQueryParameter(
@@ -623,6 +699,15 @@ public class RawFinetuningClient {
         OkHttpClient client = clientOptions.httpClient();
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
@@ -659,6 +744,8 @@ public class RawFinetuningClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new CohereApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new CohereException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new CohereException("Network error executing HTTP request", e);
         }

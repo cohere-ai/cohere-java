@@ -123,7 +123,6 @@ public final class GenerateStreamText implements IGenerateStreamEvent {
 
         private Optional<Integer> index = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -137,7 +136,6 @@ public final class GenerateStreamText implements IGenerateStreamEvent {
         }
 
         /**
-         * <p>A segment of text of the generation.</p>
          * <p>A segment of text of the generation.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -178,6 +176,14 @@ public final class GenerateStreamText implements IGenerateStreamEvent {
         @java.lang.Override
         public GenerateStreamText build() {
             return new GenerateStreamText(text, index, isFinished, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("text") || key.equalsIgnoreCase("index") || key.equalsIgnoreCase("is_finished")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

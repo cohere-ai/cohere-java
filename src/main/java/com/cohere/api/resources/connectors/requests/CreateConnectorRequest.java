@@ -255,7 +255,6 @@ public final class CreateConnectorRequest {
 
         private Optional<String> description = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -275,7 +274,6 @@ public final class CreateConnectorRequest {
 
         /**
          * <p>A human-readable name for the connector.</p>
-         * <p>A human-readable name for the connector.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -286,7 +284,6 @@ public final class CreateConnectorRequest {
         }
 
         /**
-         * <p>The URL of the connector that will be used to search for documents.</p>
          * <p>The URL of the connector that will be used to search for documents.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -429,6 +426,21 @@ public final class CreateConnectorRequest {
                     continueOnFailure,
                     serviceAuth,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("description")
+                    || key.equalsIgnoreCase("url")
+                    || key.equalsIgnoreCase("excludes")
+                    || key.equalsIgnoreCase("oauth")
+                    || key.equalsIgnoreCase("active")
+                    || key.equalsIgnoreCase("continue_on_failure")
+                    || key.equalsIgnoreCase("service_auth")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

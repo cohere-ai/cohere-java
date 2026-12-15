@@ -100,7 +100,6 @@ public final class ParseMarkdownPageVariant {
 
         private ParseMarkdownPage markdown;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -113,7 +112,6 @@ public final class ParseMarkdownPageVariant {
         }
 
         /**
-         * <p>Zero-based page index.</p>
          * <p>Zero-based page index.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -134,6 +132,14 @@ public final class ParseMarkdownPageVariant {
         @java.lang.Override
         public ParseMarkdownPageVariant build() {
             return new ParseMarkdownPageVariant(index, markdown, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("index") || key.equalsIgnoreCase("markdown")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -68,7 +68,6 @@ public final class ChatToolPlanDeltaEventDeltaMessage {
     public static final class Builder {
         private Optional<String> toolPlan = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -91,6 +90,14 @@ public final class ChatToolPlanDeltaEventDeltaMessage {
 
         public ChatToolPlanDeltaEventDeltaMessage build() {
             return new ChatToolPlanDeltaEventDeltaMessage(toolPlan, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("tool_plan")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

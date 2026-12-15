@@ -94,7 +94,6 @@ public final class ChatMessageEndEventDelta {
 
         private Optional<Usage> usage = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -144,6 +143,16 @@ public final class ChatMessageEndEventDelta {
 
         public ChatMessageEndEventDelta build() {
             return new ChatMessageEndEventDelta(error, finishReason, usage, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("error")
+                    || key.equalsIgnoreCase("finish_reason")
+                    || key.equalsIgnoreCase("usage")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

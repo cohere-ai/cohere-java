@@ -110,7 +110,6 @@ public final class ToolCall {
 
         private Map<String, Object> parameters = new LinkedHashMap<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -123,7 +122,6 @@ public final class ToolCall {
         }
 
         /**
-         * <p>Name of the tool to call.</p>
          * <p>Name of the tool to call.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -172,6 +170,14 @@ public final class ToolCall {
         @java.lang.Override
         public ToolCall build() {
             return new ToolCall(name, parameters, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("name") || key.equalsIgnoreCase("parameters")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

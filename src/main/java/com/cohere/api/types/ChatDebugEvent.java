@@ -67,7 +67,6 @@ public final class ChatDebugEvent implements IChatStreamEvent {
     public static final class Builder {
         private Optional<String> prompt = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -90,6 +89,14 @@ public final class ChatDebugEvent implements IChatStreamEvent {
 
         public ChatDebugEvent build() {
             return new ChatDebugEvent(prompt, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("prompt")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

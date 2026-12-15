@@ -81,7 +81,6 @@ public final class JsonResponseFormatV2 {
     public static final class Builder {
         private Optional<Map<String, Object>> jsonSchema = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -118,6 +117,14 @@ public final class JsonResponseFormatV2 {
 
         public JsonResponseFormatV2 build() {
             return new JsonResponseFormatV2(jsonSchema, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("json_schema")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

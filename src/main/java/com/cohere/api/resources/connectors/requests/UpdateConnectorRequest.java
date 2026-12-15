@@ -160,7 +160,6 @@ public final class UpdateConnectorRequest {
 
         private Optional<CreateConnectorServiceAuth> serviceAuth = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -271,6 +270,20 @@ public final class UpdateConnectorRequest {
         public UpdateConnectorRequest build() {
             return new UpdateConnectorRequest(
                     name, url, excludes, oauth, active, continueOnFailure, serviceAuth, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("url")
+                    || key.equalsIgnoreCase("excludes")
+                    || key.equalsIgnoreCase("oauth")
+                    || key.equalsIgnoreCase("active")
+                    || key.equalsIgnoreCase("continue_on_failure")
+                    || key.equalsIgnoreCase("service_auth")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

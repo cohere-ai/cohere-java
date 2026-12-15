@@ -60,7 +60,7 @@ public final class RerankRequest {
     }
 
     /**
-     * @return The identifier of the model to use, eg <code>rerank-v3.5</code>.
+     * @return The identifier of one of the available <a href="https://docs.cohere.com/docs/rerank">Rerank models</a>.
      */
     @JsonProperty("model")
     public Optional<String> getModel() {
@@ -180,7 +180,7 @@ public final class RerankRequest {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>The identifier of the model to use, eg <code>rerank-v3.5</code>.</p>
+         * <p>The identifier of one of the available <a href="https://docs.cohere.com/docs/rerank">Rerank models</a>.</p>
          */
         _FinalStage model(Optional<String> model);
 
@@ -246,7 +246,6 @@ public final class RerankRequest {
 
         private Optional<String> model = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -264,7 +263,6 @@ public final class RerankRequest {
         }
 
         /**
-         * <p>The search query</p>
          * <p>The search query</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -406,7 +404,7 @@ public final class RerankRequest {
         }
 
         /**
-         * <p>The identifier of the model to use, eg <code>rerank-v3.5</code>.</p>
+         * <p>The identifier of one of the available <a href="https://docs.cohere.com/docs/rerank">Rerank models</a>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -416,7 +414,7 @@ public final class RerankRequest {
         }
 
         /**
-         * <p>The identifier of the model to use, eg <code>rerank-v3.5</code>.</p>
+         * <p>The identifier of one of the available <a href="https://docs.cohere.com/docs/rerank">Rerank models</a>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "model", nulls = Nulls.SKIP)
@@ -429,6 +427,20 @@ public final class RerankRequest {
         public RerankRequest build() {
             return new RerankRequest(
                     model, query, documents, topN, rankFields, returnDocuments, maxChunksPerDoc, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("query")
+                    || key.equalsIgnoreCase("documents")
+                    || key.equalsIgnoreCase("top_n")
+                    || key.equalsIgnoreCase("rank_fields")
+                    || key.equalsIgnoreCase("return_documents")
+                    || key.equalsIgnoreCase("max_chunks_per_doc")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -7,19 +7,19 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class ChatStreamRequestCitationQuality {
+    public static final ChatStreamRequestCitationQuality DISABLED =
+            new ChatStreamRequestCitationQuality(Value.DISABLED, "DISABLED");
+
     public static final ChatStreamRequestCitationQuality FAST =
             new ChatStreamRequestCitationQuality(Value.FAST, "FAST");
 
-    public static final ChatStreamRequestCitationQuality DISABLED =
-            new ChatStreamRequestCitationQuality(Value.DISABLED, "DISABLED");
+    public static final ChatStreamRequestCitationQuality ACCURATE =
+            new ChatStreamRequestCitationQuality(Value.ACCURATE, "ACCURATE");
 
     public static final ChatStreamRequestCitationQuality ENABLED =
             new ChatStreamRequestCitationQuality(Value.ENABLED, "ENABLED");
 
     public static final ChatStreamRequestCitationQuality OFF = new ChatStreamRequestCitationQuality(Value.OFF, "OFF");
-
-    public static final ChatStreamRequestCitationQuality ACCURATE =
-            new ChatStreamRequestCitationQuality(Value.ACCURATE, "ACCURATE");
 
     private final Value value;
 
@@ -54,16 +54,16 @@ public final class ChatStreamRequestCitationQuality {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case FAST:
-                return visitor.visitFast();
             case DISABLED:
                 return visitor.visitDisabled();
+            case FAST:
+                return visitor.visitFast();
+            case ACCURATE:
+                return visitor.visitAccurate();
             case ENABLED:
                 return visitor.visitEnabled();
             case OFF:
                 return visitor.visitOff();
-            case ACCURATE:
-                return visitor.visitAccurate();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -73,16 +73,16 @@ public final class ChatStreamRequestCitationQuality {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static ChatStreamRequestCitationQuality valueOf(String value) {
         switch (value) {
-            case "FAST":
-                return FAST;
             case "DISABLED":
                 return DISABLED;
+            case "FAST":
+                return FAST;
+            case "ACCURATE":
+                return ACCURATE;
             case "ENABLED":
                 return ENABLED;
             case "OFF":
                 return OFF;
-            case "ACCURATE":
-                return ACCURATE;
             default:
                 return new ChatStreamRequestCitationQuality(Value.UNKNOWN, value);
         }

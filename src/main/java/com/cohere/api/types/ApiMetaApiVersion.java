@@ -116,7 +116,6 @@ public final class ApiMetaApiVersion {
 
         private Optional<Boolean> isDeprecated = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -165,6 +164,16 @@ public final class ApiMetaApiVersion {
         @java.lang.Override
         public ApiMetaApiVersion build() {
             return new ApiMetaApiVersion(version, isDeprecated, isExperimental, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("version")
+                    || key.equalsIgnoreCase("is_deprecated")
+                    || key.equalsIgnoreCase("is_experimental")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

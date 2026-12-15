@@ -101,7 +101,6 @@ public final class Event {
 
         private Optional<OffsetDateTime> createdAt = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -157,6 +156,16 @@ public final class Event {
 
         public Event build() {
             return new Event(userId, status, createdAt, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("user_id")
+                    || key.equalsIgnoreCase("status")
+                    || key.equalsIgnoreCase("created_at")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

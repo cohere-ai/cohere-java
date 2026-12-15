@@ -103,7 +103,6 @@ public final class ChatMessage {
 
         private Optional<List<ToolCall>> toolCalls = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -116,7 +115,6 @@ public final class ChatMessage {
         }
 
         /**
-         * <p>Contents of the chat message.</p>
          * <p>Contents of the chat message.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -143,6 +141,14 @@ public final class ChatMessage {
         @java.lang.Override
         public ChatMessage build() {
             return new ChatMessage(message, toolCalls, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("message") || key.equalsIgnoreCase("tool_calls")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

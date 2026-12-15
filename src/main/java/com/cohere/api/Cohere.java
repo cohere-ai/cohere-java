@@ -37,7 +37,7 @@ import com.cohere.api.types.SummarizeResponse;
 import com.cohere.api.types.TokenizeResponse;
 import java.util.function.Supplier;
 
-public class Cohere {
+public class Cohere implements AutoCloseable {
     protected final ClientOptions clientOptions;
 
     private final RawCohere rawClient;
@@ -309,6 +309,16 @@ public class Cohere {
 
     public AudioClient audio() {
         return this.audioClient.get();
+    }
+
+    /**
+     * Releases resources owned by this client: any WebSocket clients still connected through
+     * it are disconnected first, then the SDK-owned HTTP client is shut down. See
+     * {@code ClientOptions.close()} for what is and is not released.
+     */
+    @Override
+    public void close() {
+        this.clientOptions.close();
     }
 
     public static CohereBuilder builder() {

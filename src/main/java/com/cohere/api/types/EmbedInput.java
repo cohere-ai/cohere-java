@@ -71,7 +71,6 @@ public final class EmbedInput {
     public static final class Builder {
         private List<EmbedContent> content = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -107,6 +106,14 @@ public final class EmbedInput {
 
         public EmbedInput build() {
             return new EmbedInput(content, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("content")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

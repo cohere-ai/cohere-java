@@ -129,7 +129,6 @@ public final class WandbConfig {
 
         private Optional<String> entity = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -144,7 +143,6 @@ public final class WandbConfig {
 
         /**
          * <p>The WandB project name to be used during training.</p>
-         * <p>The WandB project name to be used during training.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -155,7 +153,6 @@ public final class WandbConfig {
         }
 
         /**
-         * <p>The WandB API key to be used during training.</p>
          * <p>The WandB API key to be used during training.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -189,6 +186,14 @@ public final class WandbConfig {
         @java.lang.Override
         public WandbConfig build() {
             return new WandbConfig(project, apiKey, entity, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("project") || key.equalsIgnoreCase("api_key") || key.equalsIgnoreCase("entity")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

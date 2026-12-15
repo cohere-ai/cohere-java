@@ -121,7 +121,6 @@ public final class ChatStreamEndEvent implements IChatStreamEvent {
 
         private NonStreamedChatResponse response;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -141,13 +140,6 @@ public final class ChatStreamEndEvent implements IChatStreamEvent {
          * <li><code>ERROR</code> - something went wrong when generating the reply</li>
          * <li><code>ERROR_TOXIC</code> - the model generated a reply that was deemed toxic</li>
          * </ul>
-         * <ul>
-         * <li><code>COMPLETE</code> - the model sent back a finished reply</li>
-         * <li><code>ERROR_LIMIT</code> - the reply was cut off because the model reached the maximum number of tokens for its context length</li>
-         * <li><code>MAX_TOKENS</code> - the reply was cut off because the model reached the maximum number of tokens specified by the max_tokens parameter</li>
-         * <li><code>ERROR</code> - something went wrong when generating the reply</li>
-         * <li><code>ERROR_TOXIC</code> - the model generated a reply that was deemed toxic</li>
-         * </ul>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -158,7 +150,6 @@ public final class ChatStreamEndEvent implements IChatStreamEvent {
         }
 
         /**
-         * <p>The consolidated response from the model. Contains the generated reply and all the other information streamed back in the previous events.</p>
          * <p>The consolidated response from the model. Contains the generated reply and all the other information streamed back in the previous events.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -172,6 +163,14 @@ public final class ChatStreamEndEvent implements IChatStreamEvent {
         @java.lang.Override
         public ChatStreamEndEvent build() {
             return new ChatStreamEndEvent(finishReason, response, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("finish_reason") || key.equalsIgnoreCase("response")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

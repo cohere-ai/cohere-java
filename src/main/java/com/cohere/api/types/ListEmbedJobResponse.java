@@ -68,7 +68,6 @@ public final class ListEmbedJobResponse {
     public static final class Builder {
         private Optional<List<EmbedJob>> embedJobs = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -91,6 +90,14 @@ public final class ListEmbedJobResponse {
 
         public ListEmbedJobResponse build() {
             return new ListEmbedJobResponse(embedJobs, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("embed_jobs")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {
