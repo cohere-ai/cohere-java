@@ -102,7 +102,6 @@ public final class ChatDataMetrics {
 
         private Optional<String> preamble = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -158,6 +157,16 @@ public final class ChatDataMetrics {
 
         public ChatDataMetrics build() {
             return new ChatDataMetrics(numTrainTurns, numEvalTurns, preamble, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("num_train_turns")
+                    || key.equalsIgnoreCase("num_eval_turns")
+                    || key.equalsIgnoreCase("preamble")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

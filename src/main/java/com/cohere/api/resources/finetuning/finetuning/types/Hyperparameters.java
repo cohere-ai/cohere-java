@@ -189,7 +189,6 @@ public final class Hyperparameters {
 
         private Optional<LoraTargetModules> loraTargetModules = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -333,6 +332,21 @@ public final class Hyperparameters {
                     loraRank,
                     loraTargetModules,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("early_stopping_patience")
+                    || key.equalsIgnoreCase("early_stopping_threshold")
+                    || key.equalsIgnoreCase("train_batch_size")
+                    || key.equalsIgnoreCase("train_epochs")
+                    || key.equalsIgnoreCase("learning_rate")
+                    || key.equalsIgnoreCase("lora_alpha")
+                    || key.equalsIgnoreCase("lora_rank")
+                    || key.equalsIgnoreCase("lora_target_modules")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

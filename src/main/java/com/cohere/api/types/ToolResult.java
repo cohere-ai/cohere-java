@@ -99,7 +99,6 @@ public final class ToolResult {
 
         private List<Map<String, Object>> outputs = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -145,6 +144,14 @@ public final class ToolResult {
         @java.lang.Override
         public ToolResult build() {
             return new ToolResult(call, outputs, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("call") || key.equalsIgnoreCase("outputs")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

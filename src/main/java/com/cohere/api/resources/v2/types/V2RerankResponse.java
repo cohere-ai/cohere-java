@@ -97,7 +97,6 @@ public final class V2RerankResponse {
 
         private Optional<ApiMeta> meta = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -157,6 +156,14 @@ public final class V2RerankResponse {
 
         public V2RerankResponse build() {
             return new V2RerankResponse(id, results, meta, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("results") || key.equalsIgnoreCase("meta")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

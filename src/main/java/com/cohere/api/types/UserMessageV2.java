@@ -88,7 +88,6 @@ public final class UserMessageV2 {
     public static final class Builder implements ContentStage, _FinalStage {
         private UserMessageV2Content content;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -100,8 +99,6 @@ public final class UserMessageV2 {
         }
 
         /**
-         * <p>The content of the message. This can be a string or a list of content blocks.
-         * If a string is provided, it will be treated as a text content block.</p>
          * <p>The content of the message. This can be a string or a list of content blocks.
          * If a string is provided, it will be treated as a text content block.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -116,6 +113,14 @@ public final class UserMessageV2 {
         @java.lang.Override
         public UserMessageV2 build() {
             return new UserMessageV2(content, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("content")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

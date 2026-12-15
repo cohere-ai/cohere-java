@@ -113,7 +113,6 @@ public final class CheckApiKeyResponse {
 
         private Optional<String> organizationId = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -162,6 +161,16 @@ public final class CheckApiKeyResponse {
         @java.lang.Override
         public CheckApiKeyResponse build() {
             return new CheckApiKeyResponse(valid, organizationId, ownerId, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("valid")
+                    || key.equalsIgnoreCase("organization_id")
+                    || key.equalsIgnoreCase("owner_id")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

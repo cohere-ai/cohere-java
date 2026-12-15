@@ -104,7 +104,6 @@ public final class ListEventsResponse {
 
         private Optional<Integer> totalSize = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -161,6 +160,16 @@ public final class ListEventsResponse {
 
         public ListEventsResponse build() {
             return new ListEventsResponse(events, nextPageToken, totalSize, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("events")
+                    || key.equalsIgnoreCase("next_page_token")
+                    || key.equalsIgnoreCase("total_size")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

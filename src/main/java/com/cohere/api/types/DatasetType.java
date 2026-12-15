@@ -7,31 +7,31 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class DatasetType {
-    public static final DatasetType EMBED_INPUT = new DatasetType(Value.EMBED_INPUT, "embed-input");
+    public static final DatasetType MULTI_LABEL_CLASSIFICATION_FINETUNE_INPUT = new DatasetType(
+            Value.MULTI_LABEL_CLASSIFICATION_FINETUNE_INPUT, "multi-label-classification-finetune-input");
 
-    public static final DatasetType SINGLE_LABEL_CLASSIFICATION_FINETUNE_INPUT = new DatasetType(
-            Value.SINGLE_LABEL_CLASSIFICATION_FINETUNE_INPUT, "single-label-classification-finetune-input");
+    public static final DatasetType EMBED_INPUT = new DatasetType(Value.EMBED_INPUT, "embed-input");
 
     public static final DatasetType EMBED_RESULT = new DatasetType(Value.EMBED_RESULT, "embed-result");
 
     public static final DatasetType BATCH_CHAT_INPUT = new DatasetType(Value.BATCH_CHAT_INPUT, "batch-chat-input");
 
+    public static final DatasetType SINGLE_LABEL_CLASSIFICATION_FINETUNE_INPUT = new DatasetType(
+            Value.SINGLE_LABEL_CLASSIFICATION_FINETUNE_INPUT, "single-label-classification-finetune-input");
+
+    public static final DatasetType BATCH_CHAT_V_2_INPUT =
+            new DatasetType(Value.BATCH_CHAT_V_2_INPUT, "batch-chat-v2-input");
+
+    public static final DatasetType CLUSTER_RESULT = new DatasetType(Value.CLUSTER_RESULT, "cluster-result");
+
     public static final DatasetType BATCH_OPENAI_CHAT_INPUT =
             new DatasetType(Value.BATCH_OPENAI_CHAT_INPUT, "batch-openai-chat-input");
-
-    public static final DatasetType MULTI_LABEL_CLASSIFICATION_FINETUNE_INPUT = new DatasetType(
-            Value.MULTI_LABEL_CLASSIFICATION_FINETUNE_INPUT, "multi-label-classification-finetune-input");
 
     public static final DatasetType RERANKER_FINETUNE_INPUT =
             new DatasetType(Value.RERANKER_FINETUNE_INPUT, "reranker-finetune-input");
 
     public static final DatasetType BATCH_EMBED_V_2_INPUT =
             new DatasetType(Value.BATCH_EMBED_V_2_INPUT, "batch-embed-v2-input");
-
-    public static final DatasetType BATCH_CHAT_V_2_INPUT =
-            new DatasetType(Value.BATCH_CHAT_V_2_INPUT, "batch-chat-v2-input");
-
-    public static final DatasetType CLUSTER_RESULT = new DatasetType(Value.CLUSTER_RESULT, "cluster-result");
 
     public static final DatasetType CLUSTER_OUTLIERS = new DatasetType(Value.CLUSTER_OUTLIERS, "cluster-outliers");
 
@@ -69,26 +69,26 @@ public final class DatasetType {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
+            case MULTI_LABEL_CLASSIFICATION_FINETUNE_INPUT:
+                return visitor.visitMultiLabelClassificationFinetuneInput();
             case EMBED_INPUT:
                 return visitor.visitEmbedInput();
-            case SINGLE_LABEL_CLASSIFICATION_FINETUNE_INPUT:
-                return visitor.visitSingleLabelClassificationFinetuneInput();
             case EMBED_RESULT:
                 return visitor.visitEmbedResult();
             case BATCH_CHAT_INPUT:
                 return visitor.visitBatchChatInput();
-            case BATCH_OPENAI_CHAT_INPUT:
-                return visitor.visitBatchOpenaiChatInput();
-            case MULTI_LABEL_CLASSIFICATION_FINETUNE_INPUT:
-                return visitor.visitMultiLabelClassificationFinetuneInput();
-            case RERANKER_FINETUNE_INPUT:
-                return visitor.visitRerankerFinetuneInput();
-            case BATCH_EMBED_V_2_INPUT:
-                return visitor.visitBatchEmbedV2Input();
+            case SINGLE_LABEL_CLASSIFICATION_FINETUNE_INPUT:
+                return visitor.visitSingleLabelClassificationFinetuneInput();
             case BATCH_CHAT_V_2_INPUT:
                 return visitor.visitBatchChatV2Input();
             case CLUSTER_RESULT:
                 return visitor.visitClusterResult();
+            case BATCH_OPENAI_CHAT_INPUT:
+                return visitor.visitBatchOpenaiChatInput();
+            case RERANKER_FINETUNE_INPUT:
+                return visitor.visitRerankerFinetuneInput();
+            case BATCH_EMBED_V_2_INPUT:
+                return visitor.visitBatchEmbedV2Input();
             case CLUSTER_OUTLIERS:
                 return visitor.visitClusterOutliers();
             case CHAT_FINETUNE_INPUT:
@@ -102,26 +102,26 @@ public final class DatasetType {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static DatasetType valueOf(String value) {
         switch (value) {
+            case "multi-label-classification-finetune-input":
+                return MULTI_LABEL_CLASSIFICATION_FINETUNE_INPUT;
             case "embed-input":
                 return EMBED_INPUT;
-            case "single-label-classification-finetune-input":
-                return SINGLE_LABEL_CLASSIFICATION_FINETUNE_INPUT;
             case "embed-result":
                 return EMBED_RESULT;
             case "batch-chat-input":
                 return BATCH_CHAT_INPUT;
-            case "batch-openai-chat-input":
-                return BATCH_OPENAI_CHAT_INPUT;
-            case "multi-label-classification-finetune-input":
-                return MULTI_LABEL_CLASSIFICATION_FINETUNE_INPUT;
-            case "reranker-finetune-input":
-                return RERANKER_FINETUNE_INPUT;
-            case "batch-embed-v2-input":
-                return BATCH_EMBED_V_2_INPUT;
+            case "single-label-classification-finetune-input":
+                return SINGLE_LABEL_CLASSIFICATION_FINETUNE_INPUT;
             case "batch-chat-v2-input":
                 return BATCH_CHAT_V_2_INPUT;
             case "cluster-result":
                 return CLUSTER_RESULT;
+            case "batch-openai-chat-input":
+                return BATCH_OPENAI_CHAT_INPUT;
+            case "reranker-finetune-input":
+                return RERANKER_FINETUNE_INPUT;
+            case "batch-embed-v2-input":
+                return BATCH_EMBED_V_2_INPUT;
             case "cluster-outliers":
                 return CLUSTER_OUTLIERS;
             case "chat-finetune-input":

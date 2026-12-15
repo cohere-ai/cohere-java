@@ -150,7 +150,6 @@ public final class ParseBoundingBox {
 
         private int bottomRightY;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -166,7 +165,6 @@ public final class ParseBoundingBox {
 
         /**
          * <p>X coordinate of the top-left corner.</p>
-         * <p>X coordinate of the top-left corner.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -177,7 +175,6 @@ public final class ParseBoundingBox {
         }
 
         /**
-         * <p>Y coordinate of the top-left corner.</p>
          * <p>Y coordinate of the top-left corner.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -190,7 +187,6 @@ public final class ParseBoundingBox {
 
         /**
          * <p>X coordinate of the bottom-right corner.</p>
-         * <p>X coordinate of the bottom-right corner.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -201,7 +197,6 @@ public final class ParseBoundingBox {
         }
 
         /**
-         * <p>Y coordinate of the bottom-right corner.</p>
          * <p>Y coordinate of the bottom-right corner.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -215,6 +210,17 @@ public final class ParseBoundingBox {
         @java.lang.Override
         public ParseBoundingBox build() {
             return new ParseBoundingBox(topLeftX, topLeftY, bottomRightX, bottomRightY, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("top_left_x")
+                    || key.equalsIgnoreCase("top_left_y")
+                    || key.equalsIgnoreCase("bottom_right_x")
+                    || key.equalsIgnoreCase("bottom_right_y")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

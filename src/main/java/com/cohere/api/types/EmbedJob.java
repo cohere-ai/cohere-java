@@ -277,7 +277,6 @@ public final class EmbedJob {
 
         private Optional<String> name = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -298,7 +297,6 @@ public final class EmbedJob {
 
         /**
          * <p>ID of the embed job</p>
-         * <p>ID of the embed job</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -309,7 +307,6 @@ public final class EmbedJob {
         }
 
         /**
-         * <p>The status of the embed job</p>
          * <p>The status of the embed job</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -322,7 +319,6 @@ public final class EmbedJob {
 
         /**
          * <p>The creation date of the embed job</p>
-         * <p>The creation date of the embed job</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -333,7 +329,6 @@ public final class EmbedJob {
         }
 
         /**
-         * <p>ID of the input dataset</p>
          * <p>ID of the input dataset</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -346,7 +341,6 @@ public final class EmbedJob {
 
         /**
          * <p>ID of the model used to embed</p>
-         * <p>ID of the model used to embed</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -357,7 +351,6 @@ public final class EmbedJob {
         }
 
         /**
-         * <p>The truncation option used</p>
          * <p>The truncation option used</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -434,6 +427,22 @@ public final class EmbedJob {
                     truncate,
                     meta,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("job_id")
+                    || key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("status")
+                    || key.equalsIgnoreCase("created_at")
+                    || key.equalsIgnoreCase("input_dataset_id")
+                    || key.equalsIgnoreCase("output_dataset_id")
+                    || key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("truncate")
+                    || key.equalsIgnoreCase("meta")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

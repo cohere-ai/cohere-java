@@ -158,7 +158,6 @@ public final class ParseResponse {
 
         private List<ParsePage> pages = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -173,7 +172,6 @@ public final class ParseResponse {
         }
 
         /**
-         * <p>Unique identifier for the parse response.</p>
          * <p>Unique identifier for the parse response.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -259,6 +257,17 @@ public final class ParseResponse {
         @java.lang.Override
         public ParseResponse build() {
             return new ParseResponse(id, pages, meta, finishReason, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("pages")
+                    || key.equalsIgnoreCase("meta")
+                    || key.equalsIgnoreCase("finish_reason")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

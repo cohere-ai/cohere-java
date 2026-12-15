@@ -70,7 +70,6 @@ public final class ChatToolCallDeltaEventDeltaMessageToolCalls {
     public static final class Builder {
         private Optional<ChatToolCallDeltaEventDeltaMessageToolCallsFunction> function = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -93,6 +92,14 @@ public final class ChatToolCallDeltaEventDeltaMessageToolCalls {
 
         public ChatToolCallDeltaEventDeltaMessageToolCalls build() {
             return new ChatToolCallDeltaEventDeltaMessageToolCalls(function, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("function")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

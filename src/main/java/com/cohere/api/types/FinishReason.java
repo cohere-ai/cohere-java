@@ -15,13 +15,13 @@ public final class FinishReason {
 
     public static final FinishReason USER_CANCEL = new FinishReason(Value.USER_CANCEL, "USER_CANCEL");
 
-    public static final FinishReason TIMEOUT = new FinishReason(Value.TIMEOUT, "TIMEOUT");
-
     public static final FinishReason COMPLETE = new FinishReason(Value.COMPLETE, "COMPLETE");
 
     public static final FinishReason MAX_TOKENS = new FinishReason(Value.MAX_TOKENS, "MAX_TOKENS");
 
     public static final FinishReason ERROR = new FinishReason(Value.ERROR, "ERROR");
+
+    public static final FinishReason TIMEOUT = new FinishReason(Value.TIMEOUT, "TIMEOUT");
 
     private final Value value;
 
@@ -62,14 +62,14 @@ public final class FinishReason {
                 return visitor.visitStopSequence();
             case USER_CANCEL:
                 return visitor.visitUserCancel();
-            case TIMEOUT:
-                return visitor.visitTimeout();
             case COMPLETE:
                 return visitor.visitComplete();
             case MAX_TOKENS:
                 return visitor.visitMaxTokens();
             case ERROR:
                 return visitor.visitError();
+            case TIMEOUT:
+                return visitor.visitTimeout();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -87,14 +87,14 @@ public final class FinishReason {
                 return STOP_SEQUENCE;
             case "USER_CANCEL":
                 return USER_CANCEL;
-            case "TIMEOUT":
-                return TIMEOUT;
             case "COMPLETE":
                 return COMPLETE;
             case "MAX_TOKENS":
                 return MAX_TOKENS;
             case "ERROR":
                 return ERROR;
+            case "TIMEOUT":
+                return TIMEOUT;
             default:
                 return new FinishReason(Value.UNKNOWN, value);
         }

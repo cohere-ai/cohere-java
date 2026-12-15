@@ -70,7 +70,6 @@ public final class OAuthAuthorizeResponse {
     public static final class Builder {
         private Optional<String> redirectUrl = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -96,6 +95,14 @@ public final class OAuthAuthorizeResponse {
 
         public OAuthAuthorizeResponse build() {
             return new OAuthAuthorizeResponse(redirectUrl, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("redirect_url")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

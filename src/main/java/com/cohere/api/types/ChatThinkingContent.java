@@ -80,7 +80,6 @@ public final class ChatThinkingContent {
     public static final class Builder implements ThinkingStage, _FinalStage {
         private String thinking;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -101,6 +100,14 @@ public final class ChatThinkingContent {
         @java.lang.Override
         public ChatThinkingContent build() {
             return new ChatThinkingContent(thinking, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("thinking")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

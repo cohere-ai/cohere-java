@@ -125,7 +125,6 @@ public final class RerankRelevantSpanResponse {
 
         private float score;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -140,7 +139,6 @@ public final class RerankRelevantSpanResponse {
 
         /**
          * <p>The position of the span's first character in the document, counted in Unicode codepoints.</p>
-         * <p>The position of the span's first character in the document, counted in Unicode codepoints.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -152,7 +150,6 @@ public final class RerankRelevantSpanResponse {
 
         /**
          * <p>The position just past the span's last character, counted in Unicode codepoints, so the span covers <code>[start, end)</code> of the document.</p>
-         * <p>The position just past the span's last character, counted in Unicode codepoints, so the span covers <code>[start, end)</code> of the document.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -163,7 +160,6 @@ public final class RerankRelevantSpanResponse {
         }
 
         /**
-         * <p>How relevant the span is to the query, in the range <code>[0, 1]</code>. Only spans reaching the requested <code>threshold</code> are returned.</p>
          * <p>How relevant the span is to the query, in the range <code>[0, 1]</code>. Only spans reaching the requested <code>threshold</code> are returned.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -177,6 +173,14 @@ public final class RerankRelevantSpanResponse {
         @java.lang.Override
         public RerankRelevantSpanResponse build() {
             return new RerankRelevantSpanResponse(start, end, score, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("start") || key.equalsIgnoreCase("end") || key.equalsIgnoreCase("score")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

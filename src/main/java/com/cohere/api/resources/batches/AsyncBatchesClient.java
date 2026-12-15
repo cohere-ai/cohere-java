@@ -4,6 +4,7 @@
 package com.cohere.api.resources.batches;
 
 import com.cohere.api.core.ClientOptions;
+import com.cohere.api.core.CohereHttpResponse;
 import com.cohere.api.core.RequestOptions;
 import com.cohere.api.resources.batches.requests.BatchesListBatchesRequest;
 import com.cohere.api.resources.batches.types.Batch;
@@ -34,21 +35,42 @@ public class AsyncBatchesClient {
      * List the batches for the current user
      */
     public CompletableFuture<ListBatchesResponse> list() {
-        return this.rawClient.list().thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListBatchesResponse>> rawFuture = this.rawClient.list();
+        CompletableFuture<ListBatchesResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * List the batches for the current user
      */
     public CompletableFuture<ListBatchesResponse> list(RequestOptions requestOptions) {
-        return this.rawClient.list(requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListBatchesResponse>> rawFuture = this.rawClient.list(requestOptions);
+        CompletableFuture<ListBatchesResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * List the batches for the current user
      */
     public CompletableFuture<ListBatchesResponse> list(BatchesListBatchesRequest request) {
-        return this.rawClient.list(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListBatchesResponse>> rawFuture = this.rawClient.list(request);
+        CompletableFuture<ListBatchesResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -56,48 +78,100 @@ public class AsyncBatchesClient {
      */
     public CompletableFuture<ListBatchesResponse> list(
             BatchesListBatchesRequest request, RequestOptions requestOptions) {
-        return this.rawClient.list(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListBatchesResponse>> rawFuture =
+                this.rawClient.list(request, requestOptions);
+        CompletableFuture<ListBatchesResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Creates and executes a batch from an uploaded dataset of requests
      */
     public CompletableFuture<CreateBatchResponse> create(Batch request) {
-        return this.rawClient.create(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<CreateBatchResponse>> rawFuture = this.rawClient.create(request);
+        CompletableFuture<CreateBatchResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Creates and executes a batch from an uploaded dataset of requests
      */
     public CompletableFuture<CreateBatchResponse> create(Batch request, RequestOptions requestOptions) {
-        return this.rawClient.create(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<CreateBatchResponse>> rawFuture =
+                this.rawClient.create(request, requestOptions);
+        CompletableFuture<CreateBatchResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Retrieves a batch
      */
     public CompletableFuture<GetBatchResponse> retrieve(String id) {
-        return this.rawClient.retrieve(id).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<GetBatchResponse>> rawFuture = this.rawClient.retrieve(id);
+        CompletableFuture<GetBatchResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Retrieves a batch
      */
     public CompletableFuture<GetBatchResponse> retrieve(String id, RequestOptions requestOptions) {
-        return this.rawClient.retrieve(id, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<GetBatchResponse>> rawFuture = this.rawClient.retrieve(id, requestOptions);
+        CompletableFuture<GetBatchResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Cancels an in-progress batch
      */
     public CompletableFuture<Map<String, Object>> cancel(String id) {
-        return this.rawClient.cancel(id).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Map<String, Object>>> rawFuture = this.rawClient.cancel(id);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Cancels an in-progress batch
      */
     public CompletableFuture<Map<String, Object>> cancel(String id, RequestOptions requestOptions) {
-        return this.rawClient.cancel(id, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Map<String, Object>>> rawFuture =
+                this.rawClient.cancel(id, requestOptions);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 }

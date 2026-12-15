@@ -148,7 +148,6 @@ public final class EmbedByTypeResponseEmbeddings {
 
         private Optional<List<String>> base64 = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -250,6 +249,19 @@ public final class EmbedByTypeResponseEmbeddings {
         public EmbedByTypeResponseEmbeddings build() {
             return new EmbedByTypeResponseEmbeddings(
                     float_, int8, uint8, binary, ubinary, base64, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("float")
+                    || key.equalsIgnoreCase("int8")
+                    || key.equalsIgnoreCase("uint8")
+                    || key.equalsIgnoreCase("binary")
+                    || key.equalsIgnoreCase("ubinary")
+                    || key.equalsIgnoreCase("base64")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

@@ -110,7 +110,6 @@ public final class ParseBlocksPageVariant {
 
         private List<ParseBlock> blocks = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -123,7 +122,6 @@ public final class ParseBlocksPageVariant {
         }
 
         /**
-         * <p>Zero-based page index.</p>
          * <p>Zero-based page index.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -172,6 +170,14 @@ public final class ParseBlocksPageVariant {
         @java.lang.Override
         public ParseBlocksPageVariant build() {
             return new ParseBlocksPageVariant(index, blocks, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("index") || key.equalsIgnoreCase("blocks")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

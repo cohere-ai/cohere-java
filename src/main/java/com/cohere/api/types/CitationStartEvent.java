@@ -80,7 +80,6 @@ public final class CitationStartEvent implements IChatStreamEventType {
 
         private Optional<CitationStartEventDelta> delta = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -115,6 +114,14 @@ public final class CitationStartEvent implements IChatStreamEventType {
 
         public CitationStartEvent build() {
             return new CitationStartEvent(index, delta, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("index") || key.equalsIgnoreCase("delta")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

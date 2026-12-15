@@ -182,7 +182,7 @@ public final class V2ChatRequest {
      * When <code>OFF</code> is specified, the safety instruction will be omitted.
      * <p>Safety modes are not yet configurable in combination with <code>tools</code> and <code>documents</code> parameters.</p>
      * <p><strong>Note</strong>: This parameter is only compatible newer Cohere models, starting with <a href="https://docs.cohere.com/docs/command-r#august-2024-release">Command R 08-2024</a> and <a href="https://docs.cohere.com/docs/command-r-plus#august-2024-release">Command R+ 08-2024</a>.</p>
-     * <p><strong>Note</strong>: <code>command-r7b-12-2024</code> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
+     * <p><strong>Note</strong>: <a href="https://docs.cohere.com/v2/docs/command-r7b"><code>command-r7b-12-2024</code></a> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
      */
     @JsonProperty("safety_mode")
     public Optional<V2ChatRequestSafetyMode> getSafetyMode() {
@@ -422,7 +422,7 @@ public final class V2ChatRequest {
          * When <code>OFF</code> is specified, the safety instruction will be omitted.</p>
          * <p>Safety modes are not yet configurable in combination with <code>tools</code> and <code>documents</code> parameters.</p>
          * <p><strong>Note</strong>: This parameter is only compatible newer Cohere models, starting with <a href="https://docs.cohere.com/docs/command-r#august-2024-release">Command R 08-2024</a> and <a href="https://docs.cohere.com/docs/command-r-plus#august-2024-release">Command R+ 08-2024</a>.</p>
-         * <p><strong>Note</strong>: <code>command-r7b-12-2024</code> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
+         * <p><strong>Note</strong>: <a href="https://docs.cohere.com/v2/docs/command-r7b"><code>command-r7b-12-2024</code></a> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
          */
         _FinalStage safetyMode(Optional<V2ChatRequestSafetyMode> safetyMode);
 
@@ -566,7 +566,6 @@ public final class V2ChatRequest {
 
         private List<ChatMessageV2> messages = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -597,7 +596,6 @@ public final class V2ChatRequest {
         }
 
         /**
-         * <p>The name of a compatible <a href="https://docs.cohere.com/v2/docs/models">Cohere model</a>.</p>
          * <p>The name of a compatible <a href="https://docs.cohere.com/v2/docs/models">Cohere model</a>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -874,7 +872,7 @@ public final class V2ChatRequest {
          * When <code>OFF</code> is specified, the safety instruction will be omitted.</p>
          * <p>Safety modes are not yet configurable in combination with <code>tools</code> and <code>documents</code> parameters.</p>
          * <p><strong>Note</strong>: This parameter is only compatible newer Cohere models, starting with <a href="https://docs.cohere.com/docs/command-r#august-2024-release">Command R 08-2024</a> and <a href="https://docs.cohere.com/docs/command-r-plus#august-2024-release">Command R+ 08-2024</a>.</p>
-         * <p><strong>Note</strong>: <code>command-r7b-12-2024</code> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
+         * <p><strong>Note</strong>: <a href="https://docs.cohere.com/v2/docs/command-r7b"><code>command-r7b-12-2024</code></a> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -888,7 +886,7 @@ public final class V2ChatRequest {
          * When <code>OFF</code> is specified, the safety instruction will be omitted.</p>
          * <p>Safety modes are not yet configurable in combination with <code>tools</code> and <code>documents</code> parameters.</p>
          * <p><strong>Note</strong>: This parameter is only compatible newer Cohere models, starting with <a href="https://docs.cohere.com/docs/command-r#august-2024-release">Command R 08-2024</a> and <a href="https://docs.cohere.com/docs/command-r-plus#august-2024-release">Command R+ 08-2024</a>.</p>
-         * <p><strong>Note</strong>: <code>command-r7b-12-2024</code> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
+         * <p><strong>Note</strong>: <a href="https://docs.cohere.com/v2/docs/command-r7b"><code>command-r7b-12-2024</code></a> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "safety_mode", nulls = Nulls.SKIP)
@@ -1035,6 +1033,34 @@ public final class V2ChatRequest {
                     thinking,
                     priority,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("stream")
+                    || key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("messages")
+                    || key.equalsIgnoreCase("tools")
+                    || key.equalsIgnoreCase("strict_tools")
+                    || key.equalsIgnoreCase("documents")
+                    || key.equalsIgnoreCase("citation_options")
+                    || key.equalsIgnoreCase("response_format")
+                    || key.equalsIgnoreCase("safety_mode")
+                    || key.equalsIgnoreCase("max_tokens")
+                    || key.equalsIgnoreCase("stop_sequences")
+                    || key.equalsIgnoreCase("temperature")
+                    || key.equalsIgnoreCase("seed")
+                    || key.equalsIgnoreCase("frequency_penalty")
+                    || key.equalsIgnoreCase("presence_penalty")
+                    || key.equalsIgnoreCase("k")
+                    || key.equalsIgnoreCase("p")
+                    || key.equalsIgnoreCase("logprobs")
+                    || key.equalsIgnoreCase("tool_choice")
+                    || key.equalsIgnoreCase("thinking")
+                    || key.equalsIgnoreCase("priority")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

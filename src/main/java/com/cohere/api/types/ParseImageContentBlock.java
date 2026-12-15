@@ -80,7 +80,6 @@ public final class ParseImageContentBlock {
     public static final class Builder implements ImageStage, _FinalStage {
         private ParseImageBlock image;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -101,6 +100,14 @@ public final class ParseImageContentBlock {
         @java.lang.Override
         public ParseImageContentBlock build() {
             return new ParseImageContentBlock(image, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("image")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -9,11 +9,11 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public final class EmbedJobStatus {
     public static final EmbedJobStatus FAILED = new EmbedJobStatus(Value.FAILED, "failed");
 
-    public static final EmbedJobStatus COMPLETE = new EmbedJobStatus(Value.COMPLETE, "complete");
-
     public static final EmbedJobStatus PROCESSING = new EmbedJobStatus(Value.PROCESSING, "processing");
 
     public static final EmbedJobStatus CANCELLING = new EmbedJobStatus(Value.CANCELLING, "cancelling");
+
+    public static final EmbedJobStatus COMPLETE = new EmbedJobStatus(Value.COMPLETE, "complete");
 
     public static final EmbedJobStatus CANCELLED = new EmbedJobStatus(Value.CANCELLED, "cancelled");
 
@@ -51,12 +51,12 @@ public final class EmbedJobStatus {
         switch (value) {
             case FAILED:
                 return visitor.visitFailed();
-            case COMPLETE:
-                return visitor.visitComplete();
             case PROCESSING:
                 return visitor.visitProcessing();
             case CANCELLING:
                 return visitor.visitCancelling();
+            case COMPLETE:
+                return visitor.visitComplete();
             case CANCELLED:
                 return visitor.visitCancelled();
             case UNKNOWN:
@@ -70,12 +70,12 @@ public final class EmbedJobStatus {
         switch (value) {
             case "failed":
                 return FAILED;
-            case "complete":
-                return COMPLETE;
             case "processing":
                 return PROCESSING;
             case "cancelling":
                 return CANCELLING;
+            case "complete":
+                return COMPLETE;
             case "cancelled":
                 return CANCELLED;
             default:

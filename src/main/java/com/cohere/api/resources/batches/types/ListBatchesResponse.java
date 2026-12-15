@@ -86,7 +86,6 @@ public final class ListBatchesResponse {
 
         private Optional<String> nextPageToken = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -128,6 +127,14 @@ public final class ListBatchesResponse {
 
         public ListBatchesResponse build() {
             return new ListBatchesResponse(batches, nextPageToken, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("batches") || key.equalsIgnoreCase("next_page_token")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

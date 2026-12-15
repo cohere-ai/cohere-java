@@ -1,10 +1,14 @@
 {
-  "cliVersion": "5.55.0",
+  "cliVersion": "5.250.0",
   "generatorName": "fernapi/fern-java-sdk",
-  "generatorVersion": "4.1.2",
+  "generatorVersion": "4.39.1",
   "generatorConfig": {
     "client-class-name": "Cohere"
   },
-  "originGitCommit": "280764a1ed6958fdf73797a44fe199eecbad91b1",
-  "sdkVersion": "1.12.1"
+  "originGitCommit": "171d844a94f613a01b617c7a16c714c5a82d9013",
+  "originGitCommitIsDirty": false,
+  "invokedBy": "ci",
+  "requestedVersion": "1.13.0",
+  "ciProvider": "github",
+  "sdkVersion": "1.13.0"
 }

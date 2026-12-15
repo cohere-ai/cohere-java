@@ -67,7 +67,6 @@ public final class Metrics {
     public static final class Builder {
         private Optional<FinetuneDatasetMetrics> finetuneDatasetMetrics = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -90,6 +89,14 @@ public final class Metrics {
 
         public Metrics build() {
             return new Metrics(finetuneDatasetMetrics, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("finetune_dataset_metrics")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

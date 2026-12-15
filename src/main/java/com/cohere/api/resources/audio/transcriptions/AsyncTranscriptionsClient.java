@@ -4,6 +4,7 @@
 package com.cohere.api.resources.audio.transcriptions;
 
 import com.cohere.api.core.ClientOptions;
+import com.cohere.api.core.CohereHttpResponse;
 import com.cohere.api.core.RequestOptions;
 import com.cohere.api.resources.audio.transcriptions.requests.TranscriptionsCreateRequest;
 import com.cohere.api.resources.audio.transcriptions.types.AudioTranscriptionsCreateResponse;
@@ -33,7 +34,15 @@ public class AsyncTranscriptionsClient {
      * Transcribe an audio file.
      */
     public CompletableFuture<AudioTranscriptionsCreateResponse> create(File file, TranscriptionsCreateRequest request) {
-        return this.rawClient.create(file, request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> rawFuture =
+                this.rawClient.create(file, request);
+        CompletableFuture<AudioTranscriptionsCreateResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -41,27 +50,70 @@ public class AsyncTranscriptionsClient {
      */
     public CompletableFuture<AudioTranscriptionsCreateResponse> create(
             File file, TranscriptionsCreateRequest request, RequestOptions requestOptions) {
-        return this.rawClient.create(file, request, requestOptions).thenApply(response -> response.body());
-    }
-
-    public CompletableFuture<AudioTranscriptionsCreateResponse> create(InputStream stream, String filename) {
-        return this.rawClient.create(stream, filename).thenApply(response -> response.body());
-    }
-
-    public CompletableFuture<AudioTranscriptionsCreateResponse> create(
-            InputStream stream, String filename, MediaType mediaType) {
-        return this.rawClient.create(stream, filename, mediaType).thenApply(response -> response.body());
-    }
-
-    public CompletableFuture<AudioTranscriptionsCreateResponse> create(
-            InputStream stream, String filename, RequestOptions requestOptions) {
-        return this.rawClient.create(stream, filename, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> rawFuture =
+                this.rawClient.create(file, request, requestOptions);
+        CompletableFuture<AudioTranscriptionsCreateResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     public CompletableFuture<AudioTranscriptionsCreateResponse> create(
-            InputStream stream, String filename, MediaType mediaType, RequestOptions requestOptions) {
-        return this.rawClient
-                .create(stream, filename, mediaType, requestOptions)
-                .thenApply(response -> response.body());
+            TranscriptionsCreateRequest request, InputStream stream, String filename) {
+        CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> rawFuture =
+                this.rawClient.create(request, stream, filename);
+        CompletableFuture<AudioTranscriptionsCreateResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
+    }
+
+    public CompletableFuture<AudioTranscriptionsCreateResponse> create(
+            TranscriptionsCreateRequest request, InputStream stream, String filename, MediaType mediaType) {
+        CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> rawFuture =
+                this.rawClient.create(request, stream, filename, mediaType);
+        CompletableFuture<AudioTranscriptionsCreateResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
+    }
+
+    public CompletableFuture<AudioTranscriptionsCreateResponse> create(
+            TranscriptionsCreateRequest request, InputStream stream, String filename, RequestOptions requestOptions) {
+        CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> rawFuture =
+                this.rawClient.create(request, stream, filename, requestOptions);
+        CompletableFuture<AudioTranscriptionsCreateResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
+    }
+
+    public CompletableFuture<AudioTranscriptionsCreateResponse> create(
+            TranscriptionsCreateRequest request,
+            InputStream stream,
+            String filename,
+            MediaType mediaType,
+            RequestOptions requestOptions) {
+        CompletableFuture<CohereHttpResponse<AudioTranscriptionsCreateResponse>> rawFuture =
+                this.rawClient.create(request, stream, filename, mediaType, requestOptions);
+        CompletableFuture<AudioTranscriptionsCreateResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 }

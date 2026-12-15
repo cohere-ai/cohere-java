@@ -117,7 +117,6 @@ public final class UsageBilledUnits {
 
         private Optional<Double> classifications = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -188,6 +187,17 @@ public final class UsageBilledUnits {
 
         public UsageBilledUnits build() {
             return new UsageBilledUnits(inputTokens, outputTokens, searchUnits, classifications, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("input_tokens")
+                    || key.equalsIgnoreCase("output_tokens")
+                    || key.equalsIgnoreCase("search_units")
+                    || key.equalsIgnoreCase("classifications")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

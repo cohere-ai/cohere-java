@@ -9,15 +9,15 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public final class ChatFinishReason {
     public static final ChatFinishReason STOP_SEQUENCE = new ChatFinishReason(Value.STOP_SEQUENCE, "STOP_SEQUENCE");
 
-    public static final ChatFinishReason TOOL_CALL = new ChatFinishReason(Value.TOOL_CALL, "TOOL_CALL");
-
-    public static final ChatFinishReason TIMEOUT = new ChatFinishReason(Value.TIMEOUT, "TIMEOUT");
-
     public static final ChatFinishReason COMPLETE = new ChatFinishReason(Value.COMPLETE, "COMPLETE");
 
     public static final ChatFinishReason MAX_TOKENS = new ChatFinishReason(Value.MAX_TOKENS, "MAX_TOKENS");
 
     public static final ChatFinishReason ERROR = new ChatFinishReason(Value.ERROR, "ERROR");
+
+    public static final ChatFinishReason TOOL_CALL = new ChatFinishReason(Value.TOOL_CALL, "TOOL_CALL");
+
+    public static final ChatFinishReason TIMEOUT = new ChatFinishReason(Value.TIMEOUT, "TIMEOUT");
 
     private final Value value;
 
@@ -53,16 +53,16 @@ public final class ChatFinishReason {
         switch (value) {
             case STOP_SEQUENCE:
                 return visitor.visitStopSequence();
-            case TOOL_CALL:
-                return visitor.visitToolCall();
-            case TIMEOUT:
-                return visitor.visitTimeout();
             case COMPLETE:
                 return visitor.visitComplete();
             case MAX_TOKENS:
                 return visitor.visitMaxTokens();
             case ERROR:
                 return visitor.visitError();
+            case TOOL_CALL:
+                return visitor.visitToolCall();
+            case TIMEOUT:
+                return visitor.visitTimeout();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -74,16 +74,16 @@ public final class ChatFinishReason {
         switch (value) {
             case "STOP_SEQUENCE":
                 return STOP_SEQUENCE;
-            case "TOOL_CALL":
-                return TOOL_CALL;
-            case "TIMEOUT":
-                return TIMEOUT;
             case "COMPLETE":
                 return COMPLETE;
             case "MAX_TOKENS":
                 return MAX_TOKENS;
             case "ERROR":
                 return ERROR;
+            case "TOOL_CALL":
+                return TOOL_CALL;
+            case "TIMEOUT":
+                return TIMEOUT;
             default:
                 return new ChatFinishReason(Value.UNKNOWN, value);
         }

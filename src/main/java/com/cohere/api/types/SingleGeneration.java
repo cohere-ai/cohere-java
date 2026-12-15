@@ -161,7 +161,6 @@ public final class SingleGeneration {
 
         private Optional<Integer> index = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -246,6 +245,18 @@ public final class SingleGeneration {
         @java.lang.Override
         public SingleGeneration build() {
             return new SingleGeneration(id, text, index, likelihood, tokenLikelihoods, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("text")
+                    || key.equalsIgnoreCase("index")
+                    || key.equalsIgnoreCase("likelihood")
+                    || key.equalsIgnoreCase("token_likelihoods")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

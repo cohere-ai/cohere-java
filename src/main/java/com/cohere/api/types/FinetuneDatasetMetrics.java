@@ -192,7 +192,6 @@ public final class FinetuneDatasetMetrics {
 
         private Optional<ClassifyDataMetrics> classifyDataMetrics = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -339,6 +338,22 @@ public final class FinetuneDatasetMetrics {
                     chatDataMetrics,
                     classifyDataMetrics,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("trainable_token_count")
+                    || key.equalsIgnoreCase("total_examples")
+                    || key.equalsIgnoreCase("train_examples")
+                    || key.equalsIgnoreCase("train_size_bytes")
+                    || key.equalsIgnoreCase("eval_examples")
+                    || key.equalsIgnoreCase("eval_size_bytes")
+                    || key.equalsIgnoreCase("reranker_data_metrics")
+                    || key.equalsIgnoreCase("chat_data_metrics")
+                    || key.equalsIgnoreCase("classify_data_metrics")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

@@ -7,17 +7,17 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class ChatRequestCitationQuality {
-    public static final ChatRequestCitationQuality FAST = new ChatRequestCitationQuality(Value.FAST, "FAST");
-
     public static final ChatRequestCitationQuality DISABLED =
             new ChatRequestCitationQuality(Value.DISABLED, "DISABLED");
+
+    public static final ChatRequestCitationQuality FAST = new ChatRequestCitationQuality(Value.FAST, "FAST");
+
+    public static final ChatRequestCitationQuality ACCURATE =
+            new ChatRequestCitationQuality(Value.ACCURATE, "ACCURATE");
 
     public static final ChatRequestCitationQuality ENABLED = new ChatRequestCitationQuality(Value.ENABLED, "ENABLED");
 
     public static final ChatRequestCitationQuality OFF = new ChatRequestCitationQuality(Value.OFF, "OFF");
-
-    public static final ChatRequestCitationQuality ACCURATE =
-            new ChatRequestCitationQuality(Value.ACCURATE, "ACCURATE");
 
     private final Value value;
 
@@ -52,16 +52,16 @@ public final class ChatRequestCitationQuality {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case FAST:
-                return visitor.visitFast();
             case DISABLED:
                 return visitor.visitDisabled();
+            case FAST:
+                return visitor.visitFast();
+            case ACCURATE:
+                return visitor.visitAccurate();
             case ENABLED:
                 return visitor.visitEnabled();
             case OFF:
                 return visitor.visitOff();
-            case ACCURATE:
-                return visitor.visitAccurate();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -71,16 +71,16 @@ public final class ChatRequestCitationQuality {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static ChatRequestCitationQuality valueOf(String value) {
         switch (value) {
-            case "FAST":
-                return FAST;
             case "DISABLED":
                 return DISABLED;
+            case "FAST":
+                return FAST;
+            case "ACCURATE":
+                return ACCURATE;
             case "ENABLED":
                 return ENABLED;
             case "OFF":
                 return OFF;
-            case "ACCURATE":
-                return ACCURATE;
             default:
                 return new ChatRequestCitationQuality(Value.UNKNOWN, value);
         }

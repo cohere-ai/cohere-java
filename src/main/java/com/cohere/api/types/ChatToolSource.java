@@ -81,7 +81,6 @@ public final class ChatToolSource {
 
         private Optional<Map<String, Object>> toolOutput = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -119,6 +118,14 @@ public final class ChatToolSource {
 
         public ChatToolSource build() {
             return new ChatToolSource(id, toolOutput, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("tool_output")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

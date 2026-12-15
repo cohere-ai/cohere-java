@@ -118,7 +118,6 @@ public final class ClassifyResponse {
 
         private List<ClassifyResponseClassificationsItem> classifications = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -178,6 +177,14 @@ public final class ClassifyResponse {
         @java.lang.Override
         public ClassifyResponse build() {
             return new ClassifyResponse(id, classifications, meta, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("classifications") || key.equalsIgnoreCase("meta")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

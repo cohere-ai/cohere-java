@@ -6,9 +6,9 @@ package com.cohere.api.resources.finetuning.requests;
 import com.cohere.api.core.ObjectMappers;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -37,7 +37,7 @@ public final class FinetuningListTrainingStepMetricsRequest {
      * @return Maximum number of results to be returned by the server. If 0, defaults to
      * 50.
      */
-    @JsonIgnore
+    @JsonProperty("page_size")
     public Optional<Integer> getPageSize() {
         return pageSize;
     }
@@ -45,7 +45,7 @@ public final class FinetuningListTrainingStepMetricsRequest {
     /**
      * @return Request a specific page of the list results.
      */
-    @JsonIgnore
+    @JsonProperty("page_token")
     public Optional<String> getPageToken() {
         return pageToken;
     }
@@ -86,7 +86,6 @@ public final class FinetuningListTrainingStepMetricsRequest {
 
         private Optional<String> pageToken = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -128,6 +127,14 @@ public final class FinetuningListTrainingStepMetricsRequest {
 
         public FinetuningListTrainingStepMetricsRequest build() {
             return new FinetuningListTrainingStepMetricsRequest(pageSize, pageToken, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("page_size") || key.equalsIgnoreCase("page_token")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

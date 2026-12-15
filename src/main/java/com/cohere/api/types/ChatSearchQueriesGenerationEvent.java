@@ -72,7 +72,6 @@ public final class ChatSearchQueriesGenerationEvent implements IChatStreamEvent 
     public static final class Builder {
         private List<ChatSearchQuery> searchQueries = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -108,6 +107,14 @@ public final class ChatSearchQueriesGenerationEvent implements IChatStreamEvent 
 
         public ChatSearchQueriesGenerationEvent build() {
             return new ChatSearchQueriesGenerationEvent(searchQueries, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("search_queries")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

@@ -431,7 +431,6 @@ public final class Batch {
 
         private Optional<String> id = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -459,7 +458,6 @@ public final class Batch {
 
         /**
          * <p>Batch name (e.g. <code>foobar</code>).</p>
-         * <p>Batch name (e.g. <code>foobar</code>).</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -471,7 +469,6 @@ public final class Batch {
 
         /**
          * <p>ID of the dataset the batch reads inputs from.</p>
-         * <p>ID of the dataset the batch reads inputs from.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -482,7 +479,6 @@ public final class Batch {
         }
 
         /**
-         * <p>The name of the model the batch uses.</p>
          * <p>The name of the model the batch uses.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -766,6 +762,29 @@ public final class Batch {
                     numFailedRecords,
                     statusReason,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("creator_id")
+                    || key.equalsIgnoreCase("org_id")
+                    || key.equalsIgnoreCase("status")
+                    || key.equalsIgnoreCase("created_at")
+                    || key.equalsIgnoreCase("updated_at")
+                    || key.equalsIgnoreCase("input_dataset_id")
+                    || key.equalsIgnoreCase("output_dataset_id")
+                    || key.equalsIgnoreCase("input_tokens")
+                    || key.equalsIgnoreCase("output_tokens")
+                    || key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("num_records")
+                    || key.equalsIgnoreCase("num_successful_records")
+                    || key.equalsIgnoreCase("num_failed_records")
+                    || key.equalsIgnoreCase("status_reason")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

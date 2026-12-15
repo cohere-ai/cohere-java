@@ -57,14 +57,7 @@ public final class CreateEmbedJobRequest {
     }
 
     /**
-     * @return ID of the embedding model.
-     * <p>Available models and corresponding embedding dimensions:</p>
-     * <ul>
-     * <li><code>embed-english-v3.0</code> : 1024</li>
-     * <li><code>embed-multilingual-v3.0</code> : 1024</li>
-     * <li><code>embed-english-light-v3.0</code> : 384</li>
-     * <li><code>embed-multilingual-light-v3.0</code> : 384</li>
-     * </ul>
+     * @return ID of one of the available <a href="https://docs.cohere.com/docs/cohere-embed">Embedding models</a>.
      */
     @JsonProperty("model")
     public String getModel() {
@@ -152,14 +145,7 @@ public final class CreateEmbedJobRequest {
 
     public interface ModelStage {
         /**
-         * <p>ID of the embedding model.</p>
-         * <p>Available models and corresponding embedding dimensions:</p>
-         * <ul>
-         * <li><code>embed-english-v3.0</code> : 1024</li>
-         * <li><code>embed-multilingual-v3.0</code> : 1024</li>
-         * <li><code>embed-english-light-v3.0</code> : 384</li>
-         * <li><code>embed-multilingual-light-v3.0</code> : 384</li>
-         * </ul>
+         * <p>ID of one of the available <a href="https://docs.cohere.com/docs/cohere-embed">Embedding models</a>.</p>
          */
         DatasetIdStage model(@NotNull String model);
 
@@ -228,7 +214,6 @@ public final class CreateEmbedJobRequest {
 
         private Optional<String> name = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -245,22 +230,7 @@ public final class CreateEmbedJobRequest {
         }
 
         /**
-         * <p>ID of the embedding model.</p>
-         * <p>Available models and corresponding embedding dimensions:</p>
-         * <ul>
-         * <li><code>embed-english-v3.0</code> : 1024</li>
-         * <li><code>embed-multilingual-v3.0</code> : 1024</li>
-         * <li><code>embed-english-light-v3.0</code> : 384</li>
-         * <li><code>embed-multilingual-light-v3.0</code> : 384</li>
-         * </ul>
-         * <p>ID of the embedding model.</p>
-         * <p>Available models and corresponding embedding dimensions:</p>
-         * <ul>
-         * <li><code>embed-english-v3.0</code> : 1024</li>
-         * <li><code>embed-multilingual-v3.0</code> : 1024</li>
-         * <li><code>embed-english-light-v3.0</code> : 384</li>
-         * <li><code>embed-multilingual-light-v3.0</code> : 384</li>
-         * </ul>
+         * <p>ID of one of the available <a href="https://docs.cohere.com/docs/cohere-embed">Embedding models</a>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -271,7 +241,6 @@ public final class CreateEmbedJobRequest {
         }
 
         /**
-         * <p>ID of a <a href="https://docs.cohere.com/docs/datasets">Dataset</a>. The Dataset must be of type <code>embed-input</code> and must have a validation status <code>Validated</code></p>
          * <p>ID of a <a href="https://docs.cohere.com/docs/datasets">Dataset</a>. The Dataset must be of type <code>embed-input</code> and must have a validation status <code>Validated</code></p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -369,6 +338,19 @@ public final class CreateEmbedJobRequest {
         public CreateEmbedJobRequest build() {
             return new CreateEmbedJobRequest(
                     model, datasetId, inputType, name, embeddingTypes, truncate, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("dataset_id")
+                    || key.equalsIgnoreCase("input_type")
+                    || key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("embedding_types")
+                    || key.equalsIgnoreCase("truncate")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

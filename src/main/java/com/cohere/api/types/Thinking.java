@@ -110,7 +110,6 @@ public final class Thinking {
 
         private Optional<Integer> tokenBudget = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -123,7 +122,6 @@ public final class Thinking {
         }
 
         /**
-         * <p>Reasoning is enabled by default for models that support it, but can be turned off by setting <code>&quot;type&quot;: &quot;disabled&quot;</code>.</p>
          * <p>Reasoning is enabled by default for models that support it, but can be turned off by setting <code>&quot;type&quot;: &quot;disabled&quot;</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -159,6 +157,14 @@ public final class Thinking {
         @java.lang.Override
         public Thinking build() {
             return new Thinking(type, tokenBudget, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("type") || key.equalsIgnoreCase("token_budget")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -132,7 +132,6 @@ public final class RerankRelevantSpans {
 
         private Optional<Float> threshold = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -146,7 +145,6 @@ public final class RerankRelevantSpans {
         }
 
         /**
-         * <p>One of <code>&quot;enabled&quot;</code> or <code>&quot;disabled&quot;</code>. Controls whether relevant spans will be returned in the API response.</p>
          * <p>One of <code>&quot;enabled&quot;</code> or <code>&quot;disabled&quot;</code>. Controls whether relevant spans will be returned in the API response.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -200,6 +198,16 @@ public final class RerankRelevantSpans {
         @java.lang.Override
         public RerankRelevantSpans build() {
             return new RerankRelevantSpans(mode, threshold, maxSpans, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("mode")
+                    || key.equalsIgnoreCase("threshold")
+                    || key.equalsIgnoreCase("max_spans")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -69,7 +69,6 @@ public final class ClassifyResponseClassificationsItemLabelsValue {
     public static final class Builder {
         private Optional<Float> confidence = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -92,6 +91,14 @@ public final class ClassifyResponseClassificationsItemLabelsValue {
 
         public ClassifyResponseClassificationsItemLabelsValue build() {
             return new ClassifyResponseClassificationsItemLabelsValue(confidence, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("confidence")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

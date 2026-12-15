@@ -67,7 +67,6 @@ public final class CitationStartEventDeltaMessage {
     public static final class Builder {
         private Optional<Citation> citations = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -90,6 +89,14 @@ public final class CitationStartEventDeltaMessage {
 
         public CitationStartEventDeltaMessage build() {
             return new CitationStartEventDeltaMessage(citations, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("citations")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

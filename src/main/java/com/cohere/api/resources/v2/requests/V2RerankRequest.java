@@ -60,7 +60,7 @@ public final class V2RerankRequest {
     }
 
     /**
-     * @return The identifier of the model to use, eg <code>rerank-v5.0-pro</code>.
+     * @return The identifier of one of the available <a href="https://docs.cohere.com/docs/rerank">Rerank models</a>.
      */
     @JsonProperty("model")
     public String getModel() {
@@ -159,7 +159,7 @@ public final class V2RerankRequest {
 
     public interface ModelStage {
         /**
-         * <p>The identifier of the model to use, eg <code>rerank-v5.0-pro</code>.</p>
+         * <p>The identifier of one of the available <a href="https://docs.cohere.com/docs/rerank">Rerank models</a>.</p>
          */
         QueryStage model(@NotNull String model);
 
@@ -234,7 +234,6 @@ public final class V2RerankRequest {
 
         private List<String> documents = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -252,8 +251,7 @@ public final class V2RerankRequest {
         }
 
         /**
-         * <p>The identifier of the model to use, eg <code>rerank-v5.0-pro</code>.</p>
-         * <p>The identifier of the model to use, eg <code>rerank-v5.0-pro</code>.</p>
+         * <p>The identifier of one of the available <a href="https://docs.cohere.com/docs/rerank">Rerank models</a>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -264,7 +262,6 @@ public final class V2RerankRequest {
         }
 
         /**
-         * <p>The search query</p>
          * <p>The search query</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -396,6 +393,20 @@ public final class V2RerankRequest {
         public V2RerankRequest build() {
             return new V2RerankRequest(
                     model, query, documents, topN, maxTokensPerDoc, relevantSpans, priority, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("query")
+                    || key.equalsIgnoreCase("documents")
+                    || key.equalsIgnoreCase("top_n")
+                    || key.equalsIgnoreCase("max_tokens_per_doc")
+                    || key.equalsIgnoreCase("relevant_spans")
+                    || key.equalsIgnoreCase("priority")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

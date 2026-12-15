@@ -112,7 +112,6 @@ public final class ParseMarkdownPage {
 
         private Optional<List<ParseImageBlock>> images = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -125,8 +124,6 @@ public final class ParseMarkdownPage {
         }
 
         /**
-         * <p>Page content as markdown. Images are embedded as
-         * <code>![&lt;description&gt;](&lt;image_id&gt;)</code>. Tables are inlined as HTML.</p>
          * <p>Page content as markdown. Images are embedded as
          * <code>![&lt;description&gt;](&lt;image_id&gt;)</code>. Tables are inlined as HTML.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -161,6 +158,14 @@ public final class ParseMarkdownPage {
         @java.lang.Override
         public ParseMarkdownPage build() {
             return new ParseMarkdownPage(content, images, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("content") || key.equalsIgnoreCase("images")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

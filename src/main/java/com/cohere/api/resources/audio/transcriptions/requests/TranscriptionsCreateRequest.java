@@ -4,6 +4,8 @@
 package com.cohere.api.resources.audio.transcriptions.requests;
 
 import com.cohere.api.core.ObjectMappers;
+import com.cohere.api.resources.audio.transcriptions.types.AudioTranscriptionsCreateRequestResponseFormat;
+import com.cohere.api.resources.audio.transcriptions.types.AudioTranscriptionsCreateRequestTranscriptMode;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -13,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -27,18 +30,33 @@ public final class TranscriptionsCreateRequest {
 
     private final Optional<Double> temperature;
 
+    private final Optional<AudioTranscriptionsCreateRequestResponseFormat> responseFormat;
+
+    private final Optional<List<String>> timestampGranularities;
+
+    private final Optional<AudioTranscriptionsCreateRequestTranscriptMode> transcriptMode;
+
     private final Map<String, Object> additionalProperties;
 
     private TranscriptionsCreateRequest(
-            String model, String language, Optional<Double> temperature, Map<String, Object> additionalProperties) {
+            String model,
+            String language,
+            Optional<Double> temperature,
+            Optional<AudioTranscriptionsCreateRequestResponseFormat> responseFormat,
+            Optional<List<String>> timestampGranularities,
+            Optional<AudioTranscriptionsCreateRequestTranscriptMode> transcriptMode,
+            Map<String, Object> additionalProperties) {
         this.model = model;
         this.language = language;
         this.temperature = temperature;
+        this.responseFormat = responseFormat;
+        this.timestampGranularities = timestampGranularities;
+        this.transcriptMode = transcriptMode;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return ID of the model to use.
+     * @return ID of one of the available <a href="https://docs.cohere.com/docs/transcribe">Cohere Transcribe models</a>.
      */
     @JsonProperty("model")
     public String getModel() {
@@ -46,7 +64,7 @@ public final class TranscriptionsCreateRequest {
     }
 
     /**
-     * @return The language of the input audio, supplied in <a href="https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes">ISO-639-1</a> format.
+     * @return The language of the input audio, supplied in <a href="https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes">ISO-639-1</a> format. Set to <code>auto</code> to let the model detect the language. <code>auto</code> is only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models.
      */
     @JsonProperty("language")
     public String getLanguage() {
@@ -61,6 +79,30 @@ public final class TranscriptionsCreateRequest {
         return temperature;
     }
 
+    /**
+     * @return The format of the response. <code>json</code> returns only the transcribed text. <code>verbose_json</code> also returns the audio duration, the language, and, when requested with <code>timestamp_granularities</code>, word-level timestamps. <code>verbose_json</code> is only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models.
+     */
+    @JsonProperty("response_format")
+    public Optional<AudioTranscriptionsCreateRequestResponseFormat> getResponseFormat() {
+        return responseFormat;
+    }
+
+    /**
+     * @return The timestamp granularities to populate for this transcription. <code>response_format</code> must be set to <code>verbose_json</code> to use timestamp granularities. Only <code>word</code> is supported. Only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models.
+     */
+    @JsonProperty("timestamp_granularities[]")
+    public Optional<List<String>> getTimestampGranularities() {
+        return timestampGranularities;
+    }
+
+    /**
+     * @return Controls whether disfluencies such as filler words and repetitions are kept. <code>verbatim</code> keeps them, <code>clean</code> removes them. Only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models. Earlier models such as <code>cohere-transcribe-03-2026</code> return an error when <code>clean</code> is set.
+     */
+    @JsonProperty("transcript_mode")
+    public Optional<AudioTranscriptionsCreateRequestTranscriptMode> getTranscriptMode() {
+        return transcriptMode;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -73,12 +115,23 @@ public final class TranscriptionsCreateRequest {
     }
 
     private boolean equalTo(TranscriptionsCreateRequest other) {
-        return model.equals(other.model) && language.equals(other.language) && temperature.equals(other.temperature);
+        return model.equals(other.model)
+                && language.equals(other.language)
+                && temperature.equals(other.temperature)
+                && responseFormat.equals(other.responseFormat)
+                && timestampGranularities.equals(other.timestampGranularities)
+                && transcriptMode.equals(other.transcriptMode);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.model, this.language, this.temperature);
+        return Objects.hash(
+                this.model,
+                this.language,
+                this.temperature,
+                this.responseFormat,
+                this.timestampGranularities,
+                this.transcriptMode);
     }
 
     @java.lang.Override
@@ -92,7 +145,7 @@ public final class TranscriptionsCreateRequest {
 
     public interface ModelStage {
         /**
-         * <p>ID of the model to use.</p>
+         * <p>ID of one of the available <a href="https://docs.cohere.com/docs/transcribe">Cohere Transcribe models</a>.</p>
          */
         LanguageStage model(@NotNull String model);
 
@@ -101,7 +154,7 @@ public final class TranscriptionsCreateRequest {
 
     public interface LanguageStage {
         /**
-         * <p>The language of the input audio, supplied in <a href="https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes">ISO-639-1</a> format.</p>
+         * <p>The language of the input audio, supplied in <a href="https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes">ISO-639-1</a> format. Set to <code>auto</code> to let the model detect the language. <code>auto</code> is only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models.</p>
          */
         _FinalStage language(@NotNull String language);
     }
@@ -119,6 +172,27 @@ public final class TranscriptionsCreateRequest {
         _FinalStage temperature(Optional<Double> temperature);
 
         _FinalStage temperature(Double temperature);
+
+        /**
+         * <p>The format of the response. <code>json</code> returns only the transcribed text. <code>verbose_json</code> also returns the audio duration, the language, and, when requested with <code>timestamp_granularities</code>, word-level timestamps. <code>verbose_json</code> is only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models.</p>
+         */
+        _FinalStage responseFormat(Optional<AudioTranscriptionsCreateRequestResponseFormat> responseFormat);
+
+        _FinalStage responseFormat(AudioTranscriptionsCreateRequestResponseFormat responseFormat);
+
+        /**
+         * <p>The timestamp granularities to populate for this transcription. <code>response_format</code> must be set to <code>verbose_json</code> to use timestamp granularities. Only <code>word</code> is supported. Only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models.</p>
+         */
+        _FinalStage timestampGranularities(Optional<List<String>> timestampGranularities);
+
+        _FinalStage timestampGranularities(List<String> timestampGranularities);
+
+        /**
+         * <p>Controls whether disfluencies such as filler words and repetitions are kept. <code>verbatim</code> keeps them, <code>clean</code> removes them. Only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models. Earlier models such as <code>cohere-transcribe-03-2026</code> return an error when <code>clean</code> is set.</p>
+         */
+        _FinalStage transcriptMode(Optional<AudioTranscriptionsCreateRequestTranscriptMode> transcriptMode);
+
+        _FinalStage transcriptMode(AudioTranscriptionsCreateRequestTranscriptMode transcriptMode);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -127,9 +201,14 @@ public final class TranscriptionsCreateRequest {
 
         private String language;
 
+        private Optional<AudioTranscriptionsCreateRequestTranscriptMode> transcriptMode = Optional.empty();
+
+        private Optional<List<String>> timestampGranularities = Optional.empty();
+
+        private Optional<AudioTranscriptionsCreateRequestResponseFormat> responseFormat = Optional.empty();
+
         private Optional<Double> temperature = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -139,12 +218,14 @@ public final class TranscriptionsCreateRequest {
             model(other.getModel());
             language(other.getLanguage());
             temperature(other.getTemperature());
+            responseFormat(other.getResponseFormat());
+            timestampGranularities(other.getTimestampGranularities());
+            transcriptMode(other.getTranscriptMode());
             return this;
         }
 
         /**
-         * <p>ID of the model to use.</p>
-         * <p>ID of the model to use.</p>
+         * <p>ID of one of the available <a href="https://docs.cohere.com/docs/transcribe">Cohere Transcribe models</a>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -155,14 +236,73 @@ public final class TranscriptionsCreateRequest {
         }
 
         /**
-         * <p>The language of the input audio, supplied in <a href="https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes">ISO-639-1</a> format.</p>
-         * <p>The language of the input audio, supplied in <a href="https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes">ISO-639-1</a> format.</p>
+         * <p>The language of the input audio, supplied in <a href="https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes">ISO-639-1</a> format. Set to <code>auto</code> to let the model detect the language. <code>auto</code> is only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
         @JsonSetter("language")
         public _FinalStage language(@NotNull String language) {
             this.language = Objects.requireNonNull(language, "language must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Controls whether disfluencies such as filler words and repetitions are kept. <code>verbatim</code> keeps them, <code>clean</code> removes them. Only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models. Earlier models such as <code>cohere-transcribe-03-2026</code> return an error when <code>clean</code> is set.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage transcriptMode(AudioTranscriptionsCreateRequestTranscriptMode transcriptMode) {
+            this.transcriptMode = Optional.ofNullable(transcriptMode);
+            return this;
+        }
+
+        /**
+         * <p>Controls whether disfluencies such as filler words and repetitions are kept. <code>verbatim</code> keeps them, <code>clean</code> removes them. Only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models. Earlier models such as <code>cohere-transcribe-03-2026</code> return an error when <code>clean</code> is set.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "transcript_mode", nulls = Nulls.SKIP)
+        public _FinalStage transcriptMode(Optional<AudioTranscriptionsCreateRequestTranscriptMode> transcriptMode) {
+            this.transcriptMode = transcriptMode;
+            return this;
+        }
+
+        /**
+         * <p>The timestamp granularities to populate for this transcription. <code>response_format</code> must be set to <code>verbose_json</code> to use timestamp granularities. Only <code>word</code> is supported. Only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage timestampGranularities(List<String> timestampGranularities) {
+            this.timestampGranularities = Optional.ofNullable(timestampGranularities);
+            return this;
+        }
+
+        /**
+         * <p>The timestamp granularities to populate for this transcription. <code>response_format</code> must be set to <code>verbose_json</code> to use timestamp granularities. Only <code>word</code> is supported. Only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "timestamp_granularities[]", nulls = Nulls.SKIP)
+        public _FinalStage timestampGranularities(Optional<List<String>> timestampGranularities) {
+            this.timestampGranularities = timestampGranularities;
+            return this;
+        }
+
+        /**
+         * <p>The format of the response. <code>json</code> returns only the transcribed text. <code>verbose_json</code> also returns the audio duration, the language, and, when requested with <code>timestamp_granularities</code>, word-level timestamps. <code>verbose_json</code> is only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage responseFormat(AudioTranscriptionsCreateRequestResponseFormat responseFormat) {
+            this.responseFormat = Optional.ofNullable(responseFormat);
+            return this;
+        }
+
+        /**
+         * <p>The format of the response. <code>json</code> returns only the transcribed text. <code>verbose_json</code> also returns the audio duration, the language, and, when requested with <code>timestamp_granularities</code>, word-level timestamps. <code>verbose_json</code> is only supported by <code>cohere-transcribe-2.0</code>, <code>cohere-transcribe-2.0-nano</code>, and newer models.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "response_format", nulls = Nulls.SKIP)
+        public _FinalStage responseFormat(Optional<AudioTranscriptionsCreateRequestResponseFormat> responseFormat) {
+            this.responseFormat = responseFormat;
             return this;
         }
 
@@ -188,7 +328,27 @@ public final class TranscriptionsCreateRequest {
 
         @java.lang.Override
         public TranscriptionsCreateRequest build() {
-            return new TranscriptionsCreateRequest(model, language, temperature, additionalProperties);
+            return new TranscriptionsCreateRequest(
+                    model,
+                    language,
+                    temperature,
+                    responseFormat,
+                    timestampGranularities,
+                    transcriptMode,
+                    additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("language")
+                    || key.equalsIgnoreCase("temperature")
+                    || key.equalsIgnoreCase("response_format")
+                    || key.equalsIgnoreCase("timestamp_granularities[]")
+                    || key.equalsIgnoreCase("transcript_mode")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

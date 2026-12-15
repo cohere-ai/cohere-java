@@ -78,7 +78,6 @@ public final class ChatMessageEndEvent implements IChatStreamEventType {
 
         private Optional<ChatMessageEndEventDelta> delta = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -113,6 +112,14 @@ public final class ChatMessageEndEvent implements IChatStreamEventType {
 
         public ChatMessageEndEvent build() {
             return new ChatMessageEndEvent(id, delta, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("delta")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

@@ -153,7 +153,6 @@ public final class RerankerDataMetrics {
 
         private Optional<Long> numEvalHardNegatives = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -261,6 +260,19 @@ public final class RerankerDataMetrics {
                     numEvalRelevantPassages,
                     numEvalHardNegatives,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("num_train_queries")
+                    || key.equalsIgnoreCase("num_train_relevant_passages")
+                    || key.equalsIgnoreCase("num_train_hard_negatives")
+                    || key.equalsIgnoreCase("num_eval_queries")
+                    || key.equalsIgnoreCase("num_eval_relevant_passages")
+                    || key.equalsIgnoreCase("num_eval_hard_negatives")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

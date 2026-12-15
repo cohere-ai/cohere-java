@@ -102,7 +102,6 @@ public final class LogprobItem {
 
         private Optional<List<Float>> logprobs = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -168,6 +167,14 @@ public final class LogprobItem {
 
         public LogprobItem build() {
             return new LogprobItem(text, tokenIds, logprobs, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("text") || key.equalsIgnoreCase("token_ids") || key.equalsIgnoreCase("logprobs")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

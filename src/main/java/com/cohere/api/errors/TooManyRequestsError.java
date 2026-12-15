@@ -4,20 +4,21 @@
 package com.cohere.api.errors;
 
 import com.cohere.api.core.CohereApiException;
+import com.cohere.api.types.GatewayTimeoutErrorBody;
 import okhttp3.Response;
 
 public final class TooManyRequestsError extends CohereApiException {
     /**
      * The body of the response that triggered the exception.
      */
-    private final Object body;
+    private final GatewayTimeoutErrorBody body;
 
-    public TooManyRequestsError(Object body) {
+    public TooManyRequestsError(GatewayTimeoutErrorBody body) {
         super("TooManyRequestsError", 429, body);
         this.body = body;
     }
 
-    public TooManyRequestsError(Object body, Response rawResponse) {
+    public TooManyRequestsError(GatewayTimeoutErrorBody body, Response rawResponse) {
         super("TooManyRequestsError", 429, body, rawResponse);
         this.body = body;
     }
@@ -26,7 +27,7 @@ public final class TooManyRequestsError extends CohereApiException {
      * @return the body
      */
     @java.lang.Override
-    public Object body() {
+    public GatewayTimeoutErrorBody body() {
         return this.body;
     }
 }

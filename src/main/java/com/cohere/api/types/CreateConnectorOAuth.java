@@ -132,7 +132,6 @@ public final class CreateConnectorOAuth {
 
         private Optional<String> scope = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -219,6 +218,18 @@ public final class CreateConnectorOAuth {
         public CreateConnectorOAuth build() {
             return new CreateConnectorOAuth(
                     clientId, clientSecret, authorizeUrl, tokenUrl, scope, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("client_id")
+                    || key.equalsIgnoreCase("client_secret")
+                    || key.equalsIgnoreCase("authorize_url")
+                    || key.equalsIgnoreCase("token_url")
+                    || key.equalsIgnoreCase("scope")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

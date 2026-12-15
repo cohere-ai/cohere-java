@@ -148,7 +148,6 @@ public final class Generation {
 
         private Optional<String> prompt = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -240,6 +239,17 @@ public final class Generation {
         @java.lang.Override
         public Generation build() {
             return new Generation(id, prompt, generations, meta, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("prompt")
+                    || key.equalsIgnoreCase("generations")
+                    || key.equalsIgnoreCase("meta")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

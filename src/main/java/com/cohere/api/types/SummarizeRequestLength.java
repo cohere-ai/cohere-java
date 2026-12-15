@@ -7,11 +7,11 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class SummarizeRequestLength {
-    public static final SummarizeRequestLength LONG = new SummarizeRequestLength(Value.LONG, "long");
+    public static final SummarizeRequestLength SHORT = new SummarizeRequestLength(Value.SHORT, "short");
 
     public static final SummarizeRequestLength MEDIUM = new SummarizeRequestLength(Value.MEDIUM, "medium");
 
-    public static final SummarizeRequestLength SHORT = new SummarizeRequestLength(Value.SHORT, "short");
+    public static final SummarizeRequestLength LONG = new SummarizeRequestLength(Value.LONG, "long");
 
     private final Value value;
 
@@ -46,12 +46,12 @@ public final class SummarizeRequestLength {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case LONG:
-                return visitor.visitLong();
-            case MEDIUM:
-                return visitor.visitMedium();
             case SHORT:
                 return visitor.visitShort();
+            case MEDIUM:
+                return visitor.visitMedium();
+            case LONG:
+                return visitor.visitLong();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -61,12 +61,12 @@ public final class SummarizeRequestLength {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static SummarizeRequestLength valueOf(String value) {
         switch (value) {
-            case "long":
-                return LONG;
-            case "medium":
-                return MEDIUM;
             case "short":
                 return SHORT;
+            case "medium":
+                return MEDIUM;
+            case "long":
+                return LONG;
             default:
                 return new SummarizeRequestLength(Value.UNKNOWN, value);
         }

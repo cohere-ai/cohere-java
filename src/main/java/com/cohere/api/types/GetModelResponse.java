@@ -202,7 +202,6 @@ public final class GetModelResponse {
 
         private Optional<GetModelResponseSamplingDefaults> samplingDefaults = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -358,6 +357,22 @@ public final class GetModelResponse {
                     features,
                     samplingDefaults,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("is_deprecated")
+                    || key.equalsIgnoreCase("endpoints")
+                    || key.equalsIgnoreCase("finetuned")
+                    || key.equalsIgnoreCase("context_length")
+                    || key.equalsIgnoreCase("tokenizer_url")
+                    || key.equalsIgnoreCase("default_endpoints")
+                    || key.equalsIgnoreCase("features")
+                    || key.equalsIgnoreCase("sampling_defaults")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

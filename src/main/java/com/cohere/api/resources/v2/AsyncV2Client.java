@@ -4,6 +4,7 @@
 package com.cohere.api.resources.v2;
 
 import com.cohere.api.core.ClientOptions;
+import com.cohere.api.core.CohereHttpResponse;
 import com.cohere.api.core.RequestOptions;
 import com.cohere.api.resources.v2.requests.ParseRequest;
 import com.cohere.api.resources.v2.requests.V2ChatRequest;
@@ -39,7 +40,15 @@ public class AsyncV2Client {
      * <p>Follow the <a href="https://docs.cohere.com/v2/docs/migrating-v1-to-v2">Migration Guide</a> for instructions on moving from API v1 to API v2.</p>
      */
     public CompletableFuture<Iterable<V2ChatStreamResponse>> chatStream(V2ChatStreamRequest request) {
-        return this.rawClient.chatStream(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Iterable<V2ChatStreamResponse>>> rawFuture =
+                this.rawClient.chatStream(request);
+        CompletableFuture<Iterable<V2ChatStreamResponse>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -48,7 +57,15 @@ public class AsyncV2Client {
      */
     public CompletableFuture<Iterable<V2ChatStreamResponse>> chatStream(
             V2ChatStreamRequest request, RequestOptions requestOptions) {
-        return this.rawClient.chatStream(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Iterable<V2ChatStreamResponse>>> rawFuture =
+                this.rawClient.chatStream(request, requestOptions);
+        CompletableFuture<Iterable<V2ChatStreamResponse>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -56,7 +73,14 @@ public class AsyncV2Client {
      * <p>Follow the <a href="https://docs.cohere.com/v2/docs/migrating-v1-to-v2">Migration Guide</a> for instructions on moving from API v1 to API v2.</p>
      */
     public CompletableFuture<V2ChatResponse> chat(V2ChatRequest request) {
-        return this.rawClient.chat(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<V2ChatResponse>> rawFuture = this.rawClient.chat(request);
+        CompletableFuture<V2ChatResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -64,7 +88,14 @@ public class AsyncV2Client {
      * <p>Follow the <a href="https://docs.cohere.com/v2/docs/migrating-v1-to-v2">Migration Guide</a> for instructions on moving from API v1 to API v2.</p>
      */
     public CompletableFuture<V2ChatResponse> chat(V2ChatRequest request, RequestOptions requestOptions) {
-        return this.rawClient.chat(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<V2ChatResponse>> rawFuture = this.rawClient.chat(request, requestOptions);
+        CompletableFuture<V2ChatResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -76,7 +107,14 @@ public class AsyncV2Client {
      * exceeded first).</p>
      */
     public CompletableFuture<ParseResponse> parse(ParseRequest request) {
-        return this.rawClient.parse(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ParseResponse>> rawFuture = this.rawClient.parse(request);
+        CompletableFuture<ParseResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -88,7 +126,14 @@ public class AsyncV2Client {
      * exceeded first).</p>
      */
     public CompletableFuture<ParseResponse> parse(ParseRequest request, RequestOptions requestOptions) {
-        return this.rawClient.parse(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ParseResponse>> rawFuture = this.rawClient.parse(request, requestOptions);
+        CompletableFuture<ParseResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -97,7 +142,14 @@ public class AsyncV2Client {
      * <p>If you want to learn more how to use the embedding model, have a look at the <a href="https://docs.cohere.com/docs/semantic-search">Semantic Search Guide</a>.</p>
      */
     public CompletableFuture<EmbedByTypeResponse> embed(V2EmbedRequest request) {
-        return this.rawClient.embed(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<EmbedByTypeResponse>> rawFuture = this.rawClient.embed(request);
+        CompletableFuture<EmbedByTypeResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -106,20 +158,43 @@ public class AsyncV2Client {
      * <p>If you want to learn more how to use the embedding model, have a look at the <a href="https://docs.cohere.com/docs/semantic-search">Semantic Search Guide</a>.</p>
      */
     public CompletableFuture<EmbedByTypeResponse> embed(V2EmbedRequest request, RequestOptions requestOptions) {
-        return this.rawClient.embed(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<EmbedByTypeResponse>> rawFuture =
+                this.rawClient.embed(request, requestOptions);
+        CompletableFuture<EmbedByTypeResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * This endpoint takes in a query and a list of texts and produces an ordered array with each text assigned a relevance score.
      */
     public CompletableFuture<V2RerankResponse> rerank(V2RerankRequest request) {
-        return this.rawClient.rerank(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<V2RerankResponse>> rawFuture = this.rawClient.rerank(request);
+        CompletableFuture<V2RerankResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * This endpoint takes in a query and a list of texts and produces an ordered array with each text assigned a relevance score.
      */
     public CompletableFuture<V2RerankResponse> rerank(V2RerankRequest request, RequestOptions requestOptions) {
-        return this.rawClient.rerank(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<V2RerankResponse>> rawFuture =
+                this.rawClient.rerank(request, requestOptions);
+        CompletableFuture<V2RerankResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 }

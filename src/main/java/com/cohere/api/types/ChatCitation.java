@@ -182,7 +182,6 @@ public final class ChatCitation {
 
         private List<String> documentIds = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -199,7 +198,6 @@ public final class ChatCitation {
 
         /**
          * <p>The index of text that the citation starts at, counting from zero. For example, a generation of <code>Hello, world!</code> with a citation on <code>world</code> would have a start value of <code>7</code>. This is because the citation starts at <code>w</code>, which is the seventh character.</p>
-         * <p>The index of text that the citation starts at, counting from zero. For example, a generation of <code>Hello, world!</code> with a citation on <code>world</code> would have a start value of <code>7</code>. This is because the citation starts at <code>w</code>, which is the seventh character.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -211,7 +209,6 @@ public final class ChatCitation {
 
         /**
          * <p>The index of text that the citation ends after, counting from zero. For example, a generation of <code>Hello, world!</code> with a citation on <code>world</code> would have an end value of <code>11</code>. This is because the citation ends after <code>d</code>, which is the eleventh character.</p>
-         * <p>The index of text that the citation ends after, counting from zero. For example, a generation of <code>Hello, world!</code> with a citation on <code>world</code> would have an end value of <code>11</code>. This is because the citation ends after <code>d</code>, which is the eleventh character.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -222,7 +219,6 @@ public final class ChatCitation {
         }
 
         /**
-         * <p>The text of the citation. For example, a generation of <code>Hello, world!</code> with a citation of <code>world</code> would have a text value of <code>world</code>.</p>
          * <p>The text of the citation. For example, a generation of <code>Hello, world!</code> with a citation of <code>world</code> would have a text value of <code>world</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -291,6 +287,18 @@ public final class ChatCitation {
         @java.lang.Override
         public ChatCitation build() {
             return new ChatCitation(start, end, text, documentIds, type, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("start")
+                    || key.equalsIgnoreCase("end")
+                    || key.equalsIgnoreCase("text")
+                    || key.equalsIgnoreCase("document_ids")
+                    || key.equalsIgnoreCase("type")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -433,7 +433,7 @@ public final class ChatStreamRequest {
      * When <code>NONE</code> is specified, the safety instruction will be omitted.
      * <p>Safety modes are not yet configurable in combination with <code>tools</code>, <code>tool_results</code> and <code>documents</code> parameters.</p>
      * <p><strong>Note</strong>: This parameter is only compatible newer Cohere models, starting with <a href="https://docs.cohere.com/docs/command-r#august-2024-release">Command R 08-2024</a> and <a href="https://docs.cohere.com/docs/command-r-plus#august-2024-release">Command R+ 08-2024</a>.</p>
-     * <p><strong>Note</strong>: <code>command-r7b-12-2024</code> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
+     * <p><strong>Note</strong>: <a href="https://docs.cohere.com/v2/docs/command-r7b"><code>command-r7b-12-2024</code></a> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
      * <p>Compatible Deployments: Cohere Platform, Azure, AWS Sagemaker/Bedrock, Private Deployments</p>
      */
     @JsonProperty("safety_mode")
@@ -785,7 +785,7 @@ public final class ChatStreamRequest {
          * When <code>NONE</code> is specified, the safety instruction will be omitted.</p>
          * <p>Safety modes are not yet configurable in combination with <code>tools</code>, <code>tool_results</code> and <code>documents</code> parameters.</p>
          * <p><strong>Note</strong>: This parameter is only compatible newer Cohere models, starting with <a href="https://docs.cohere.com/docs/command-r#august-2024-release">Command R 08-2024</a> and <a href="https://docs.cohere.com/docs/command-r-plus#august-2024-release">Command R+ 08-2024</a>.</p>
-         * <p><strong>Note</strong>: <code>command-r7b-12-2024</code> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
+         * <p><strong>Note</strong>: <a href="https://docs.cohere.com/v2/docs/command-r7b"><code>command-r7b-12-2024</code></a> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
          * <p>Compatible Deployments: Cohere Platform, Azure, AWS Sagemaker/Bedrock, Private Deployments</p>
          */
         _FinalStage safetyMode(Optional<ChatStreamRequestSafetyMode> safetyMode);
@@ -847,7 +847,6 @@ public final class ChatStreamRequest {
 
         private Optional<String> accepts = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -886,8 +885,6 @@ public final class ChatStreamRequest {
         /**
          * <p>Text input for the model to respond to.</p>
          * <p>Compatible Deployments: Cohere Platform, Azure, AWS Sagemaker/Bedrock, Private Deployments</p>
-         * <p>Text input for the model to respond to.</p>
-         * <p>Compatible Deployments: Cohere Platform, Azure, AWS Sagemaker/Bedrock, Private Deployments</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -902,7 +899,7 @@ public final class ChatStreamRequest {
          * When <code>NONE</code> is specified, the safety instruction will be omitted.</p>
          * <p>Safety modes are not yet configurable in combination with <code>tools</code>, <code>tool_results</code> and <code>documents</code> parameters.</p>
          * <p><strong>Note</strong>: This parameter is only compatible newer Cohere models, starting with <a href="https://docs.cohere.com/docs/command-r#august-2024-release">Command R 08-2024</a> and <a href="https://docs.cohere.com/docs/command-r-plus#august-2024-release">Command R+ 08-2024</a>.</p>
-         * <p><strong>Note</strong>: <code>command-r7b-12-2024</code> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
+         * <p><strong>Note</strong>: <a href="https://docs.cohere.com/v2/docs/command-r7b"><code>command-r7b-12-2024</code></a> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
          * <p>Compatible Deployments: Cohere Platform, Azure, AWS Sagemaker/Bedrock, Private Deployments</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -917,7 +914,7 @@ public final class ChatStreamRequest {
          * When <code>NONE</code> is specified, the safety instruction will be omitted.</p>
          * <p>Safety modes are not yet configurable in combination with <code>tools</code>, <code>tool_results</code> and <code>documents</code> parameters.</p>
          * <p><strong>Note</strong>: This parameter is only compatible newer Cohere models, starting with <a href="https://docs.cohere.com/docs/command-r#august-2024-release">Command R 08-2024</a> and <a href="https://docs.cohere.com/docs/command-r-plus#august-2024-release">Command R+ 08-2024</a>.</p>
-         * <p><strong>Note</strong>: <code>command-r7b-12-2024</code> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
+         * <p><strong>Note</strong>: <a href="https://docs.cohere.com/v2/docs/command-r7b"><code>command-r7b-12-2024</code></a> and newer models only support <code>&quot;CONTEXTUAL&quot;</code> and <code>&quot;STRICT&quot;</code> modes.</p>
          * <p>Compatible Deployments: Cohere Platform, Azure, AWS Sagemaker/Bedrock, Private Deployments</p>
          */
         @java.lang.Override
@@ -1583,6 +1580,39 @@ public final class ChatStreamRequest {
                     responseFormat,
                     safetyMode,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("message")
+                    || key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("stream")
+                    || key.equalsIgnoreCase("preamble")
+                    || key.equalsIgnoreCase("chat_history")
+                    || key.equalsIgnoreCase("conversation_id")
+                    || key.equalsIgnoreCase("prompt_truncation")
+                    || key.equalsIgnoreCase("connectors")
+                    || key.equalsIgnoreCase("search_queries_only")
+                    || key.equalsIgnoreCase("documents")
+                    || key.equalsIgnoreCase("citation_quality")
+                    || key.equalsIgnoreCase("temperature")
+                    || key.equalsIgnoreCase("max_tokens")
+                    || key.equalsIgnoreCase("max_input_tokens")
+                    || key.equalsIgnoreCase("k")
+                    || key.equalsIgnoreCase("p")
+                    || key.equalsIgnoreCase("seed")
+                    || key.equalsIgnoreCase("stop_sequences")
+                    || key.equalsIgnoreCase("frequency_penalty")
+                    || key.equalsIgnoreCase("presence_penalty")
+                    || key.equalsIgnoreCase("raw_prompting")
+                    || key.equalsIgnoreCase("tools")
+                    || key.equalsIgnoreCase("tool_results")
+                    || key.equalsIgnoreCase("force_single_step")
+                    || key.equalsIgnoreCase("response_format")
+                    || key.equalsIgnoreCase("safety_mode")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -80,7 +80,6 @@ public final class UpdateConnectorResponse {
     public static final class Builder implements ConnectorStage, _FinalStage {
         private Connector connector;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -101,6 +100,14 @@ public final class UpdateConnectorResponse {
         @java.lang.Override
         public UpdateConnectorResponse build() {
             return new UpdateConnectorResponse(connector, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("connector")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

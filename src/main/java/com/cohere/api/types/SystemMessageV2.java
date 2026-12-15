@@ -80,7 +80,6 @@ public final class SystemMessageV2 {
     public static final class Builder implements ContentStage, _FinalStage {
         private SystemMessageV2Content content;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -101,6 +100,14 @@ public final class SystemMessageV2 {
         @java.lang.Override
         public SystemMessageV2 build() {
             return new SystemMessageV2(content, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("content")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

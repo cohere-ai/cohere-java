@@ -164,7 +164,6 @@ public final class ParseImageBlock {
 
         private ParseBoundingBoxNormalized boundingBoxNormalized;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -181,7 +180,6 @@ public final class ParseImageBlock {
 
         /**
          * <p>Unique identifier for the image within the page (for example <code>img-0</code>).</p>
-         * <p>Unique identifier for the image within the page (for example <code>img-0</code>).</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -192,7 +190,6 @@ public final class ParseImageBlock {
         }
 
         /**
-         * <p>Model-generated description of the image.</p>
          * <p>Model-generated description of the image.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -229,6 +226,18 @@ public final class ParseImageBlock {
         public ParseImageBlock build() {
             return new ParseImageBlock(
                     id, description, category, boundingBox, boundingBoxNormalized, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("description")
+                    || key.equalsIgnoreCase("category")
+                    || key.equalsIgnoreCase("bounding_box")
+                    || key.equalsIgnoreCase("bounding_box_normalized")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

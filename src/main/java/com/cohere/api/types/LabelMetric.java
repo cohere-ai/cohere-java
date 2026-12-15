@@ -101,7 +101,6 @@ public final class LabelMetric {
 
         private Optional<List<String>> samples = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -157,6 +156,16 @@ public final class LabelMetric {
 
         public LabelMetric build() {
             return new LabelMetric(totalExamples, label, samples, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("total_examples")
+                    || key.equalsIgnoreCase("label")
+                    || key.equalsIgnoreCase("samples")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

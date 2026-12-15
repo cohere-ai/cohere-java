@@ -184,7 +184,6 @@ public final class ParseTableBlock {
 
         private Optional<String> title = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -208,7 +207,6 @@ public final class ParseTableBlock {
         }
 
         /**
-         * <p>Table content as HTML.</p>
          * <p>Table content as HTML.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -278,6 +276,19 @@ public final class ParseTableBlock {
         public ParseTableBlock build() {
             return new ParseTableBlock(
                     type, html, title, description, boundingBox, boundingBoxNormalized, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("type")
+                    || key.equalsIgnoreCase("html")
+                    || key.equalsIgnoreCase("title")
+                    || key.equalsIgnoreCase("description")
+                    || key.equalsIgnoreCase("bounding_box")
+                    || key.equalsIgnoreCase("bounding_box_normalized")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -71,7 +71,6 @@ public final class ChatCitationGenerationEvent implements IChatStreamEvent {
     public static final class Builder {
         private List<ChatCitation> citations = new ArrayList<>();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -107,6 +106,14 @@ public final class ChatCitationGenerationEvent implements IChatStreamEvent {
 
         public ChatCitationGenerationEvent build() {
             return new ChatCitationGenerationEvent(citations, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("citations")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

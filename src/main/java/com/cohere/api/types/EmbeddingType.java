@@ -7,15 +7,15 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class EmbeddingType {
-    public static final EmbeddingType FLOAT = new EmbeddingType(Value.FLOAT, "float");
+    public static final EmbeddingType BINARY = new EmbeddingType(Value.BINARY, "binary");
 
     public static final EmbeddingType BASE_64 = new EmbeddingType(Value.BASE_64, "base64");
-
-    public static final EmbeddingType BINARY = new EmbeddingType(Value.BINARY, "binary");
 
     public static final EmbeddingType UINT_8 = new EmbeddingType(Value.UINT_8, "uint8");
 
     public static final EmbeddingType UBINARY = new EmbeddingType(Value.UBINARY, "ubinary");
+
+    public static final EmbeddingType FLOAT = new EmbeddingType(Value.FLOAT, "float");
 
     public static final EmbeddingType INT_8 = new EmbeddingType(Value.INT_8, "int8");
 
@@ -51,16 +51,16 @@ public final class EmbeddingType {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case FLOAT:
-                return visitor.visitFloat();
-            case BASE_64:
-                return visitor.visitBase64();
             case BINARY:
                 return visitor.visitBinary();
+            case BASE_64:
+                return visitor.visitBase64();
             case UINT_8:
                 return visitor.visitUint8();
             case UBINARY:
                 return visitor.visitUbinary();
+            case FLOAT:
+                return visitor.visitFloat();
             case INT_8:
                 return visitor.visitInt8();
             case UNKNOWN:
@@ -72,16 +72,16 @@ public final class EmbeddingType {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static EmbeddingType valueOf(String value) {
         switch (value) {
-            case "float":
-                return FLOAT;
-            case "base64":
-                return BASE_64;
             case "binary":
                 return BINARY;
+            case "base64":
+                return BASE_64;
             case "uint8":
                 return UINT_8;
             case "ubinary":
                 return UBINARY;
+            case "float":
+                return FLOAT;
             case "int8":
                 return INT_8;
             default:

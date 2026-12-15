@@ -80,7 +80,6 @@ public final class ParseTableContentBlock {
     public static final class Builder implements TableStage, _FinalStage {
         private ParseTableBlock table;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -101,6 +100,14 @@ public final class ParseTableContentBlock {
         @java.lang.Override
         public ParseTableContentBlock build() {
             return new ParseTableContentBlock(table, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("table")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -185,7 +185,6 @@ public final class ApiMetaBilledUnits {
 
         private Optional<Double> pages = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -325,6 +324,21 @@ public final class ApiMetaBilledUnits {
                     classifications,
                     pages,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("images")
+                    || key.equalsIgnoreCase("input_tokens")
+                    || key.equalsIgnoreCase("image_tokens")
+                    || key.equalsIgnoreCase("text_tokens")
+                    || key.equalsIgnoreCase("output_tokens")
+                    || key.equalsIgnoreCase("search_units")
+                    || key.equalsIgnoreCase("classifications")
+                    || key.equalsIgnoreCase("pages")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

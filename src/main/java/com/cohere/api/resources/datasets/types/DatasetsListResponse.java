@@ -69,7 +69,6 @@ public final class DatasetsListResponse {
     public static final class Builder {
         private Optional<List<Dataset>> datasets = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -92,6 +91,14 @@ public final class DatasetsListResponse {
 
         public DatasetsListResponse build() {
             return new DatasetsListResponse(datasets, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("datasets")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

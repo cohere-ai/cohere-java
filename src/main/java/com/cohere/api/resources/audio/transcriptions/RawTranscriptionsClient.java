@@ -10,6 +10,7 @@ import com.cohere.api.core.CohereHttpResponse;
 import com.cohere.api.core.FileStream;
 import com.cohere.api.core.ObjectMappers;
 import com.cohere.api.core.RequestOptions;
+import com.cohere.api.core.RetryInterceptor;
 import com.cohere.api.errors.BadRequestError;
 import com.cohere.api.errors.ClientClosedRequestError;
 import com.cohere.api.errors.ForbiddenError;
@@ -24,6 +25,12 @@ import com.cohere.api.errors.UnauthorizedError;
 import com.cohere.api.errors.UnprocessableEntityError;
 import com.cohere.api.resources.audio.transcriptions.requests.TranscriptionsCreateRequest;
 import com.cohere.api.resources.audio.transcriptions.types.AudioTranscriptionsCreateResponse;
+import com.cohere.api.types.ForbiddenErrorBody;
+import com.cohere.api.types.GatewayTimeoutErrorBody;
+import com.cohere.api.types.InternalServerErrorBody;
+import com.cohere.api.types.InvalidTokenErrorBody;
+import com.cohere.api.types.NotImplementedErrorBody;
+import com.cohere.api.types.UnprocessableEntityErrorBody;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.File;
 import java.io.IOException;
@@ -75,6 +82,19 @@ public class RawTranscriptionsClient {
                 multipartBodyBuilder.addFormDataPart(
                         "temperature", request.getTemperature().get().toString());
             }
+            if (request.getResponseFormat().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "response_format", request.getResponseFormat().get().toString());
+            }
+            if (request.getTimestampGranularities().isPresent()) {
+                request.getTimestampGranularities().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                });
+            }
+            if (request.getTranscriptMode().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "transcript_mode", request.getTranscriptMode().get().toString());
+            }
             String fileMimeType = Files.probeContentType(file.toPath());
             MediaType fileMimeTypeMediaType = fileMimeType != null ? MediaType.parse(fileMimeType) : null;
             multipartBodyBuilder.addFormDataPart(
@@ -92,6 +112,15 @@ public class RawTranscriptionsClient {
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
         }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
@@ -117,28 +146,35 @@ public class RawTranscriptionsClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 422:
                         throw new UnprocessableEntityError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, UnprocessableEntityErrorBody.class),
+                                response);
                     case 429:
                         throw new TooManyRequestsError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GatewayTimeoutErrorBody.class),
+                                response);
                     case 498:
                         throw new InvalidTokenError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ForbiddenErrorBody.class),
+                                response);
                     case 499:
                         throw new ClientClosedRequestError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, InternalServerErrorBody.class),
+                                response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 501:
                         throw new NotImplementedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, NotImplementedErrorBody.class),
+                                response);
                     case 503:
                         throw new ServiceUnavailableError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 504:
                         throw new GatewayTimeoutError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, InvalidTokenErrorBody.class),
+                                response);
                 }
             } catch (JsonProcessingException ignored) {
                 // unable to map error response, throwing generic error
@@ -146,23 +182,49 @@ public class RawTranscriptionsClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new CohereApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new CohereException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new CohereException("Network error executing HTTP request", e);
         }
     }
 
-    public CohereHttpResponse<AudioTranscriptionsCreateResponse> create(InputStream stream, String filename) {
+    public CohereHttpResponse<AudioTranscriptionsCreateResponse> create(
+            TranscriptionsCreateRequest request, InputStream stream, String filename) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v2/audio/transcriptions");
         FileStream fs = new FileStream(stream, filename, null);
         MultipartBody.Builder multipartBodyBuilder = new MultipartBody.Builder().setType(MultipartBody.FORM);
-        multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        try {
+            multipartBodyBuilder.addFormDataPart("model", request.getModel());
+            multipartBodyBuilder.addFormDataPart("language", request.getLanguage());
+            if (request.getTemperature().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "temperature", request.getTemperature().get().toString());
+            }
+            if (request.getResponseFormat().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "response_format", request.getResponseFormat().get().toString());
+            }
+            if (request.getTimestampGranularities().isPresent()) {
+                request.getTimestampGranularities().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                });
+            }
+            if (request.getTranscriptMode().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "transcript_mode", request.getTranscriptMode().get().toString());
+            }
+            multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         RequestBody body = multipartBodyBuilder.build();
         Request.Builder _requestBuilder = new Request.Builder();
         _requestBuilder.url(httpUrl.build());
         _requestBuilder.method("POST", body);
-        _requestBuilder.headers(Headers.of(this.clientOptions.headers(null)));
+        _requestBuilder.headers(Headers.of(this.clientOptions.headers((RequestOptions) null)));
         Request okhttpRequest = _requestBuilder.build();
         OkHttpClient client = clientOptions.httpClient();
         try (Response response = client.newCall(okhttpRequest).execute()) {
@@ -190,28 +252,35 @@ public class RawTranscriptionsClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 422:
                         throw new UnprocessableEntityError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, UnprocessableEntityErrorBody.class),
+                                response);
                     case 429:
                         throw new TooManyRequestsError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GatewayTimeoutErrorBody.class),
+                                response);
                     case 498:
                         throw new InvalidTokenError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ForbiddenErrorBody.class),
+                                response);
                     case 499:
                         throw new ClientClosedRequestError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, InternalServerErrorBody.class),
+                                response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 501:
                         throw new NotImplementedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, NotImplementedErrorBody.class),
+                                response);
                     case 503:
                         throw new ServiceUnavailableError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 504:
                         throw new GatewayTimeoutError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, InvalidTokenErrorBody.class),
+                                response);
                 }
             } catch (JsonProcessingException ignored) {
                 // unable to map error response, throwing generic error
@@ -219,24 +288,49 @@ public class RawTranscriptionsClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new CohereApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new CohereException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new CohereException("Network error executing HTTP request", e);
         }
     }
 
     public CohereHttpResponse<AudioTranscriptionsCreateResponse> create(
-            InputStream stream, String filename, MediaType mediaType) {
+            TranscriptionsCreateRequest request, InputStream stream, String filename, MediaType mediaType) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v2/audio/transcriptions");
         FileStream fs = new FileStream(stream, filename, mediaType);
         MultipartBody.Builder multipartBodyBuilder = new MultipartBody.Builder().setType(MultipartBody.FORM);
-        multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        try {
+            multipartBodyBuilder.addFormDataPart("model", request.getModel());
+            multipartBodyBuilder.addFormDataPart("language", request.getLanguage());
+            if (request.getTemperature().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "temperature", request.getTemperature().get().toString());
+            }
+            if (request.getResponseFormat().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "response_format", request.getResponseFormat().get().toString());
+            }
+            if (request.getTimestampGranularities().isPresent()) {
+                request.getTimestampGranularities().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                });
+            }
+            if (request.getTranscriptMode().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "transcript_mode", request.getTranscriptMode().get().toString());
+            }
+            multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         RequestBody body = multipartBodyBuilder.build();
         Request.Builder _requestBuilder = new Request.Builder();
         _requestBuilder.url(httpUrl.build());
         _requestBuilder.method("POST", body);
-        _requestBuilder.headers(Headers.of(this.clientOptions.headers(null)));
+        _requestBuilder.headers(Headers.of(this.clientOptions.headers((RequestOptions) null)));
         Request okhttpRequest = _requestBuilder.build();
         OkHttpClient client = clientOptions.httpClient();
         try (Response response = client.newCall(okhttpRequest).execute()) {
@@ -264,28 +358,35 @@ public class RawTranscriptionsClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 422:
                         throw new UnprocessableEntityError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, UnprocessableEntityErrorBody.class),
+                                response);
                     case 429:
                         throw new TooManyRequestsError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GatewayTimeoutErrorBody.class),
+                                response);
                     case 498:
                         throw new InvalidTokenError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ForbiddenErrorBody.class),
+                                response);
                     case 499:
                         throw new ClientClosedRequestError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, InternalServerErrorBody.class),
+                                response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 501:
                         throw new NotImplementedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, NotImplementedErrorBody.class),
+                                response);
                     case 503:
                         throw new ServiceUnavailableError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 504:
                         throw new GatewayTimeoutError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, InvalidTokenErrorBody.class),
+                                response);
                 }
             } catch (JsonProcessingException ignored) {
                 // unable to map error response, throwing generic error
@@ -293,13 +394,15 @@ public class RawTranscriptionsClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new CohereApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new CohereException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new CohereException("Network error executing HTTP request", e);
         }
     }
 
     public CohereHttpResponse<AudioTranscriptionsCreateResponse> create(
-            InputStream stream, String filename, RequestOptions requestOptions) {
+            TranscriptionsCreateRequest request, InputStream stream, String filename, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v2/audio/transcriptions");
@@ -310,7 +413,30 @@ public class RawTranscriptionsClient {
         }
         FileStream fs = new FileStream(stream, filename, null);
         MultipartBody.Builder multipartBodyBuilder = new MultipartBody.Builder().setType(MultipartBody.FORM);
-        multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        try {
+            multipartBodyBuilder.addFormDataPart("model", request.getModel());
+            multipartBodyBuilder.addFormDataPart("language", request.getLanguage());
+            if (request.getTemperature().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "temperature", request.getTemperature().get().toString());
+            }
+            if (request.getResponseFormat().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "response_format", request.getResponseFormat().get().toString());
+            }
+            if (request.getTimestampGranularities().isPresent()) {
+                request.getTimestampGranularities().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                });
+            }
+            if (request.getTranscriptMode().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "transcript_mode", request.getTranscriptMode().get().toString());
+            }
+            multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         RequestBody body = multipartBodyBuilder.build();
         Request.Builder _requestBuilder = new Request.Builder();
         _requestBuilder.url(httpUrl.build());
@@ -320,6 +446,15 @@ public class RawTranscriptionsClient {
         OkHttpClient client = clientOptions.httpClient();
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
@@ -346,28 +481,35 @@ public class RawTranscriptionsClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 422:
                         throw new UnprocessableEntityError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, UnprocessableEntityErrorBody.class),
+                                response);
                     case 429:
                         throw new TooManyRequestsError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GatewayTimeoutErrorBody.class),
+                                response);
                     case 498:
                         throw new InvalidTokenError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ForbiddenErrorBody.class),
+                                response);
                     case 499:
                         throw new ClientClosedRequestError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, InternalServerErrorBody.class),
+                                response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 501:
                         throw new NotImplementedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, NotImplementedErrorBody.class),
+                                response);
                     case 503:
                         throw new ServiceUnavailableError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 504:
                         throw new GatewayTimeoutError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, InvalidTokenErrorBody.class),
+                                response);
                 }
             } catch (JsonProcessingException ignored) {
                 // unable to map error response, throwing generic error
@@ -375,13 +517,19 @@ public class RawTranscriptionsClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new CohereApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new CohereException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new CohereException("Network error executing HTTP request", e);
         }
     }
 
     public CohereHttpResponse<AudioTranscriptionsCreateResponse> create(
-            InputStream stream, String filename, MediaType mediaType, RequestOptions requestOptions) {
+            TranscriptionsCreateRequest request,
+            InputStream stream,
+            String filename,
+            MediaType mediaType,
+            RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("v2/audio/transcriptions");
@@ -392,7 +540,30 @@ public class RawTranscriptionsClient {
         }
         FileStream fs = new FileStream(stream, filename, mediaType);
         MultipartBody.Builder multipartBodyBuilder = new MultipartBody.Builder().setType(MultipartBody.FORM);
-        multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        try {
+            multipartBodyBuilder.addFormDataPart("model", request.getModel());
+            multipartBodyBuilder.addFormDataPart("language", request.getLanguage());
+            if (request.getTemperature().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "temperature", request.getTemperature().get().toString());
+            }
+            if (request.getResponseFormat().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "response_format", request.getResponseFormat().get().toString());
+            }
+            if (request.getTimestampGranularities().isPresent()) {
+                request.getTimestampGranularities().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                });
+            }
+            if (request.getTranscriptMode().isPresent()) {
+                multipartBodyBuilder.addFormDataPart(
+                        "transcript_mode", request.getTranscriptMode().get().toString());
+            }
+            multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         RequestBody body = multipartBodyBuilder.build();
         Request.Builder _requestBuilder = new Request.Builder();
         _requestBuilder.url(httpUrl.build());
@@ -402,6 +573,15 @@ public class RawTranscriptionsClient {
         OkHttpClient client = clientOptions.httpClient();
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
         }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
@@ -428,28 +608,35 @@ public class RawTranscriptionsClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 422:
                         throw new UnprocessableEntityError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, UnprocessableEntityErrorBody.class),
+                                response);
                     case 429:
                         throw new TooManyRequestsError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GatewayTimeoutErrorBody.class),
+                                response);
                     case 498:
                         throw new InvalidTokenError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ForbiddenErrorBody.class),
+                                response);
                     case 499:
                         throw new ClientClosedRequestError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, InternalServerErrorBody.class),
+                                response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 501:
                         throw new NotImplementedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, NotImplementedErrorBody.class),
+                                response);
                     case 503:
                         throw new ServiceUnavailableError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 504:
                         throw new GatewayTimeoutError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, InvalidTokenErrorBody.class),
+                                response);
                 }
             } catch (JsonProcessingException ignored) {
                 // unable to map error response, throwing generic error
@@ -457,6 +644,8 @@ public class RawTranscriptionsClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new CohereApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new CohereException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new CohereException("Network error executing HTTP request", e);
         }

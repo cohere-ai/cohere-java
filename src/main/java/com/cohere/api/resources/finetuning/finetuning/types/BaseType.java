@@ -7,18 +7,18 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class BaseType {
+    public static final BaseType BASE_TYPE_CHAT = new BaseType(Value.BASE_TYPE_CHAT, "BASE_TYPE_CHAT");
+
     public static final BaseType BASE_TYPE_RERANK = new BaseType(Value.BASE_TYPE_RERANK, "BASE_TYPE_RERANK");
 
-    public static final BaseType BASE_TYPE_CHAT = new BaseType(Value.BASE_TYPE_CHAT, "BASE_TYPE_CHAT");
+    public static final BaseType BASE_TYPE_CLASSIFICATION =
+            new BaseType(Value.BASE_TYPE_CLASSIFICATION, "BASE_TYPE_CLASSIFICATION");
 
     public static final BaseType BASE_TYPE_UNSPECIFIED =
             new BaseType(Value.BASE_TYPE_UNSPECIFIED, "BASE_TYPE_UNSPECIFIED");
 
     public static final BaseType BASE_TYPE_GENERATIVE =
             new BaseType(Value.BASE_TYPE_GENERATIVE, "BASE_TYPE_GENERATIVE");
-
-    public static final BaseType BASE_TYPE_CLASSIFICATION =
-            new BaseType(Value.BASE_TYPE_CLASSIFICATION, "BASE_TYPE_CLASSIFICATION");
 
     private final Value value;
 
@@ -51,16 +51,16 @@ public final class BaseType {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case BASE_TYPE_RERANK:
-                return visitor.visitBaseTypeRerank();
             case BASE_TYPE_CHAT:
                 return visitor.visitBaseTypeChat();
+            case BASE_TYPE_RERANK:
+                return visitor.visitBaseTypeRerank();
+            case BASE_TYPE_CLASSIFICATION:
+                return visitor.visitBaseTypeClassification();
             case BASE_TYPE_UNSPECIFIED:
                 return visitor.visitBaseTypeUnspecified();
             case BASE_TYPE_GENERATIVE:
                 return visitor.visitBaseTypeGenerative();
-            case BASE_TYPE_CLASSIFICATION:
-                return visitor.visitBaseTypeClassification();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -70,16 +70,16 @@ public final class BaseType {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static BaseType valueOf(String value) {
         switch (value) {
-            case "BASE_TYPE_RERANK":
-                return BASE_TYPE_RERANK;
             case "BASE_TYPE_CHAT":
                 return BASE_TYPE_CHAT;
+            case "BASE_TYPE_RERANK":
+                return BASE_TYPE_RERANK;
+            case "BASE_TYPE_CLASSIFICATION":
+                return BASE_TYPE_CLASSIFICATION;
             case "BASE_TYPE_UNSPECIFIED":
                 return BASE_TYPE_UNSPECIFIED;
             case "BASE_TYPE_GENERATIVE":
                 return BASE_TYPE_GENERATIVE;
-            case "BASE_TYPE_CLASSIFICATION":
-                return BASE_TYPE_CLASSIFICATION;
             default:
                 return new BaseType(Value.UNKNOWN, value);
         }

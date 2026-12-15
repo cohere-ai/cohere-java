@@ -92,7 +92,6 @@ public final class ChatContentStartEventDeltaMessageContent {
 
         private Optional<ChatContentStartEventDeltaMessageContentType> type = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -139,6 +138,14 @@ public final class ChatContentStartEventDeltaMessageContent {
 
         public ChatContentStartEventDeltaMessageContent build() {
             return new ChatContentStartEventDeltaMessageContent(thinking, text, type, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("thinking") || key.equalsIgnoreCase("text") || key.equalsIgnoreCase("type")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

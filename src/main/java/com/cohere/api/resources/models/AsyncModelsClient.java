@@ -4,6 +4,7 @@
 package com.cohere.api.resources.models;
 
 import com.cohere.api.core.ClientOptions;
+import com.cohere.api.core.CohereHttpResponse;
 import com.cohere.api.core.RequestOptions;
 import com.cohere.api.resources.models.requests.ModelsListRequest;
 import com.cohere.api.types.GetModelResponse;
@@ -31,41 +32,84 @@ public class AsyncModelsClient {
      * Returns the details of a model, provided its name.
      */
     public CompletableFuture<GetModelResponse> get(String model) {
-        return this.rawClient.get(model).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<GetModelResponse>> rawFuture = this.rawClient.get(model);
+        CompletableFuture<GetModelResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Returns the details of a model, provided its name.
      */
     public CompletableFuture<GetModelResponse> get(String model, RequestOptions requestOptions) {
-        return this.rawClient.get(model, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<GetModelResponse>> rawFuture = this.rawClient.get(model, requestOptions);
+        CompletableFuture<GetModelResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Returns a list of models available for use.
      */
     public CompletableFuture<ListModelsResponse> list() {
-        return this.rawClient.list().thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListModelsResponse>> rawFuture = this.rawClient.list();
+        CompletableFuture<ListModelsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Returns a list of models available for use.
      */
     public CompletableFuture<ListModelsResponse> list(RequestOptions requestOptions) {
-        return this.rawClient.list(requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListModelsResponse>> rawFuture = this.rawClient.list(requestOptions);
+        CompletableFuture<ListModelsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Returns a list of models available for use.
      */
     public CompletableFuture<ListModelsResponse> list(ModelsListRequest request) {
-        return this.rawClient.list(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListModelsResponse>> rawFuture = this.rawClient.list(request);
+        CompletableFuture<ListModelsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Returns a list of models available for use.
      */
     public CompletableFuture<ListModelsResponse> list(ModelsListRequest request, RequestOptions requestOptions) {
-        return this.rawClient.list(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ListModelsResponse>> rawFuture =
+                this.rawClient.list(request, requestOptions);
+        CompletableFuture<ListModelsResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 }

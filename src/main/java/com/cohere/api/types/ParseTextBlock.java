@@ -86,7 +86,6 @@ public final class ParseTextBlock {
     public static final class Builder implements ContentStage, _FinalStage {
         private String content;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -98,7 +97,6 @@ public final class ParseTextBlock {
         }
 
         /**
-         * <p>Extracted text content.</p>
          * <p>Extracted text content.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -112,6 +110,14 @@ public final class ParseTextBlock {
         @java.lang.Override
         public ParseTextBlock build() {
             return new ParseTextBlock(content, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("content")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

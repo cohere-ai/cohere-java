@@ -257,7 +257,6 @@ public final class ClassifyResponseClassificationsItem {
 
         private Optional<String> input = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -283,7 +282,6 @@ public final class ClassifyResponseClassificationsItem {
         }
 
         /**
-         * <p>The type of classification performed</p>
          * <p>The type of classification performed</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -472,6 +470,21 @@ public final class ClassifyResponseClassificationsItem {
                     labels,
                     classificationType,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("id")
+                    || key.equalsIgnoreCase("input")
+                    || key.equalsIgnoreCase("prediction")
+                    || key.equalsIgnoreCase("predictions")
+                    || key.equalsIgnoreCase("confidence")
+                    || key.equalsIgnoreCase("confidences")
+                    || key.equalsIgnoreCase("labels")
+                    || key.equalsIgnoreCase("classification_type")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

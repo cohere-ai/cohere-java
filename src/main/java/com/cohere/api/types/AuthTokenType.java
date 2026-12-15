@@ -7,9 +7,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class AuthTokenType {
-    public static final AuthTokenType BEARER = new AuthTokenType(Value.BEARER, "bearer");
-
     public static final AuthTokenType BASIC = new AuthTokenType(Value.BASIC, "basic");
+
+    public static final AuthTokenType BEARER = new AuthTokenType(Value.BEARER, "bearer");
 
     public static final AuthTokenType NOSCHEME = new AuthTokenType(Value.NOSCHEME, "noscheme");
 
@@ -45,10 +45,10 @@ public final class AuthTokenType {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case BEARER:
-                return visitor.visitBearer();
             case BASIC:
                 return visitor.visitBasic();
+            case BEARER:
+                return visitor.visitBearer();
             case NOSCHEME:
                 return visitor.visitNoscheme();
             case UNKNOWN:
@@ -60,10 +60,10 @@ public final class AuthTokenType {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static AuthTokenType valueOf(String value) {
         switch (value) {
-            case "bearer":
-                return BEARER;
             case "basic":
                 return BASIC;
+            case "bearer":
+                return BEARER;
             case "noscheme":
                 return NOSCHEME;
             default:

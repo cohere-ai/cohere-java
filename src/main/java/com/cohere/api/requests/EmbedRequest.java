@@ -161,7 +161,6 @@ public final class EmbedRequest {
 
         private Optional<EmbedRequestTruncate> truncate = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -272,6 +271,19 @@ public final class EmbedRequest {
 
         public EmbedRequest build() {
             return new EmbedRequest(texts, images, model, inputType, embeddingTypes, truncate, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("texts")
+                    || key.equalsIgnoreCase("images")
+                    || key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("input_type")
+                    || key.equalsIgnoreCase("embedding_types")
+                    || key.equalsIgnoreCase("truncate")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

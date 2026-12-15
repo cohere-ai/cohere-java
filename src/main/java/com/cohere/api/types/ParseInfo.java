@@ -78,7 +78,6 @@ public final class ParseInfo {
 
         private Optional<String> delimiter = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -113,6 +112,14 @@ public final class ParseInfo {
 
         public ParseInfo build() {
             return new ParseInfo(separator, delimiter, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("separator") || key.equalsIgnoreCase("delimiter")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

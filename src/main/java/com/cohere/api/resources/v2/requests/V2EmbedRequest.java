@@ -123,7 +123,7 @@ public final class V2EmbedRequest {
     }
 
     /**
-     * @return The number of dimensions of the output embedding. This is only available for <code>embed-v4</code> and newer models.
+     * @return The number of dimensions of the output embedding. This is only available for <a href="https://docs.cohere.com/docs/cohere-embed"><code>embed-v4</code></a> and newer models.
      * For supported dimensions, please refer to the <a href="https://docs.cohere.com/docs/cohere-embed">Embed models</a> page.
      */
     @JsonProperty("output_dimension")
@@ -266,7 +266,7 @@ public final class V2EmbedRequest {
         _FinalStage maxTokens(Integer maxTokens);
 
         /**
-         * <p>The number of dimensions of the output embedding. This is only available for <code>embed-v4</code> and newer models.
+         * <p>The number of dimensions of the output embedding. This is only available for <a href="https://docs.cohere.com/docs/cohere-embed"><code>embed-v4</code></a> and newer models.
          * For supported dimensions, please refer to the <a href="https://docs.cohere.com/docs/cohere-embed">Embed models</a> page.</p>
          */
         _FinalStage outputDimension(Optional<Integer> outputDimension);
@@ -327,7 +327,6 @@ public final class V2EmbedRequest {
 
         private Optional<List<String>> texts = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -348,7 +347,6 @@ public final class V2EmbedRequest {
         }
 
         /**
-         * <p>ID of one of the available <a href="https://docs.cohere.com/docs/cohere-embed">Embedding models</a>.</p>
          * <p>ID of one of the available <a href="https://docs.cohere.com/docs/cohere-embed">Embedding models</a>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -447,7 +445,7 @@ public final class V2EmbedRequest {
         }
 
         /**
-         * <p>The number of dimensions of the output embedding. This is only available for <code>embed-v4</code> and newer models.
+         * <p>The number of dimensions of the output embedding. This is only available for <a href="https://docs.cohere.com/docs/cohere-embed"><code>embed-v4</code></a> and newer models.
          * For supported dimensions, please refer to the <a href="https://docs.cohere.com/docs/cohere-embed">Embed models</a> page.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -458,7 +456,7 @@ public final class V2EmbedRequest {
         }
 
         /**
-         * <p>The number of dimensions of the output embedding. This is only available for <code>embed-v4</code> and newer models.
+         * <p>The number of dimensions of the output embedding. This is only available for <a href="https://docs.cohere.com/docs/cohere-embed"><code>embed-v4</code></a> and newer models.
          * For supported dimensions, please refer to the <a href="https://docs.cohere.com/docs/cohere-embed">Embed models</a> page.</p>
          */
         @java.lang.Override
@@ -570,6 +568,23 @@ public final class V2EmbedRequest {
                     truncate,
                     priority,
                     additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("texts")
+                    || key.equalsIgnoreCase("images")
+                    || key.equalsIgnoreCase("model")
+                    || key.equalsIgnoreCase("input_type")
+                    || key.equalsIgnoreCase("inputs")
+                    || key.equalsIgnoreCase("max_tokens")
+                    || key.equalsIgnoreCase("output_dimension")
+                    || key.equalsIgnoreCase("embedding_types")
+                    || key.equalsIgnoreCase("truncate")
+                    || key.equalsIgnoreCase("priority")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

@@ -80,7 +80,6 @@ public final class ChatToolCallDeltaEvent implements IChatStreamEventType {
 
         private Optional<ChatToolCallDeltaEventDelta> delta = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -115,6 +114,14 @@ public final class ChatToolCallDeltaEvent implements IChatStreamEventType {
 
         public ChatToolCallDeltaEvent build() {
             return new ChatToolCallDeltaEvent(index, delta, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("index") || key.equalsIgnoreCase("delta")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         public Builder additionalProperty(String key, Object value) {

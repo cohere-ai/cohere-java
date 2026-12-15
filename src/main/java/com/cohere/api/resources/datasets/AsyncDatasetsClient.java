@@ -4,6 +4,7 @@
 package com.cohere.api.resources.datasets;
 
 import com.cohere.api.core.ClientOptions;
+import com.cohere.api.core.CohereHttpResponse;
 import com.cohere.api.core.RequestOptions;
 import com.cohere.api.resources.datasets.requests.DatasetsCreateRequest;
 import com.cohere.api.resources.datasets.requests.DatasetsListRequest;
@@ -37,28 +38,57 @@ public class AsyncDatasetsClient {
      * List datasets that have been created.
      */
     public CompletableFuture<DatasetsListResponse> list() {
-        return this.rawClient.list().thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<DatasetsListResponse>> rawFuture = this.rawClient.list();
+        CompletableFuture<DatasetsListResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * List datasets that have been created.
      */
     public CompletableFuture<DatasetsListResponse> list(RequestOptions requestOptions) {
-        return this.rawClient.list(requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<DatasetsListResponse>> rawFuture = this.rawClient.list(requestOptions);
+        CompletableFuture<DatasetsListResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * List datasets that have been created.
      */
     public CompletableFuture<DatasetsListResponse> list(DatasetsListRequest request) {
-        return this.rawClient.list(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<DatasetsListResponse>> rawFuture = this.rawClient.list(request);
+        CompletableFuture<DatasetsListResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * List datasets that have been created.
      */
     public CompletableFuture<DatasetsListResponse> list(DatasetsListRequest request, RequestOptions requestOptions) {
-        return this.rawClient.list(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<DatasetsListResponse>> rawFuture =
+                this.rawClient.list(request, requestOptions);
+        CompletableFuture<DatasetsListResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -66,7 +96,15 @@ public class AsyncDatasetsClient {
      */
     public CompletableFuture<DatasetsCreateResponse> create(
             File data, Optional<File> evalData, DatasetsCreateRequest request) {
-        return this.rawClient.create(data, evalData, request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<DatasetsCreateResponse>> rawFuture =
+                this.rawClient.create(data, evalData, request);
+        CompletableFuture<DatasetsCreateResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -74,48 +112,100 @@ public class AsyncDatasetsClient {
      */
     public CompletableFuture<DatasetsCreateResponse> create(
             File data, Optional<File> evalData, DatasetsCreateRequest request, RequestOptions requestOptions) {
-        return this.rawClient.create(data, evalData, request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<DatasetsCreateResponse>> rawFuture =
+                this.rawClient.create(data, evalData, request, requestOptions);
+        CompletableFuture<DatasetsCreateResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * View the dataset storage usage for your Organization. Each Organization can have up to 10GB of storage across all their users.
      */
     public CompletableFuture<DatasetsGetUsageResponse> getUsage() {
-        return this.rawClient.getUsage().thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<DatasetsGetUsageResponse>> rawFuture = this.rawClient.getUsage();
+        CompletableFuture<DatasetsGetUsageResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * View the dataset storage usage for your Organization. Each Organization can have up to 10GB of storage across all their users.
      */
     public CompletableFuture<DatasetsGetUsageResponse> getUsage(RequestOptions requestOptions) {
-        return this.rawClient.getUsage(requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<DatasetsGetUsageResponse>> rawFuture =
+                this.rawClient.getUsage(requestOptions);
+        CompletableFuture<DatasetsGetUsageResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Retrieve a dataset by ID. See <a href="https://docs.cohere.com/docs/datasets">'Datasets'</a> for more information.
      */
     public CompletableFuture<DatasetsGetResponse> get(String id) {
-        return this.rawClient.get(id).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<DatasetsGetResponse>> rawFuture = this.rawClient.get(id);
+        CompletableFuture<DatasetsGetResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Retrieve a dataset by ID. See <a href="https://docs.cohere.com/docs/datasets">'Datasets'</a> for more information.
      */
     public CompletableFuture<DatasetsGetResponse> get(String id, RequestOptions requestOptions) {
-        return this.rawClient.get(id, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<DatasetsGetResponse>> rawFuture = this.rawClient.get(id, requestOptions);
+        CompletableFuture<DatasetsGetResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Delete a dataset by ID. Datasets are automatically deleted after 30 days, but they can also be deleted manually.
      */
     public CompletableFuture<Map<String, Object>> delete(String id) {
-        return this.rawClient.delete(id).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Map<String, Object>>> rawFuture = this.rawClient.delete(id);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Delete a dataset by ID. Datasets are automatically deleted after 30 days, but they can also be deleted manually.
      */
     public CompletableFuture<Map<String, Object>> delete(String id, RequestOptions requestOptions) {
-        return this.rawClient.delete(id, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Map<String, Object>>> rawFuture =
+                this.rawClient.delete(id, requestOptions);
+        CompletableFuture<Map<String, Object>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 }

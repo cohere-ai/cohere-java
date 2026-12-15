@@ -86,7 +86,6 @@ public final class GetBatchResponse {
     public static final class Builder implements BatchStage, _FinalStage {
         private Batch batch;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -98,7 +97,6 @@ public final class GetBatchResponse {
         }
 
         /**
-         * <p>Information about the batch.</p>
          * <p>Information about the batch.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -112,6 +110,14 @@ public final class GetBatchResponse {
         @java.lang.Override
         public GetBatchResponse build() {
             return new GetBatchResponse(batch, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("batch")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

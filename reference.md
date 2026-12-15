@@ -441,7 +441,7 @@ Safety modes are not yet configurable in combination with `tools`, `tool_results
 
 **Note**: This parameter is only compatible newer Cohere models, starting with [Command R 08-2024](https://docs.cohere.com/docs/command-r#august-2024-release) and [Command R+ 08-2024](https://docs.cohere.com/docs/command-r-plus#august-2024-release).
 
-**Note**: `command-r7b-12-2024` and newer models only support `"CONTEXTUAL"` and `"STRICT"` modes.
+**Note**: [`command-r7b-12-2024`](https://docs.cohere.com/v2/docs/command-r7b) and newer models only support `"CONTEXTUAL"` and `"STRICT"` modes.
 
 Compatible Deployments: Cohere Platform, Azure, AWS Sagemaker/Bedrock, Private Deployments
     
@@ -896,7 +896,7 @@ Safety modes are not yet configurable in combination with `tools`, `tool_results
 
 **Note**: This parameter is only compatible newer Cohere models, starting with [Command R 08-2024](https://docs.cohere.com/docs/command-r#august-2024-release) and [Command R+ 08-2024](https://docs.cohere.com/docs/command-r-plus#august-2024-release).
 
-**Note**: `command-r7b-12-2024` and newer models only support `"CONTEXTUAL"` and `"STRICT"` modes.
+**Note**: [`command-r7b-12-2024`](https://docs.cohere.com/v2/docs/command-r7b) and newer models only support `"CONTEXTUAL"` and `"STRICT"` modes.
 
 Compatible Deployments: Cohere Platform, Azure, AWS Sagemaker/Bedrock, Private Deployments
     
@@ -973,7 +973,7 @@ Note: The prompt will be pre-processed and modified before reaching the model.
 
 **model:** `Optional<String>` 
 
-The identifier of the model to generate with. Currently available models are `command` (default), `command-nightly` (experimental), `command-light`, and `command-light-nightly` (experimental).
+The identifier of the model to generate with. See the available [Cohere models](https://docs.cohere.com/docs/models).
 Smaller, "light" models are faster, while larger models will perform better. [Custom models](https://docs.cohere.com/docs/training-custom-models) can also be supplied with their full ID.
     
 </dd>
@@ -1223,7 +1223,7 @@ Note: The prompt will be pre-processed and modified before reaching the model.
 
 **model:** `Optional<String>` 
 
-The identifier of the model to generate with. Currently available models are `command` (default), `command-nightly` (experimental), `command-light`, and `command-light-nightly` (experimental).
+The identifier of the model to generate with. See the available [Cohere models](https://docs.cohere.com/docs/models).
 Smaller, "light" models are faster, while larger models will perform better. [Custom models](https://docs.cohere.com/docs/training-custom-models) can also be supplied with their full ID.
     
 </dd>
@@ -1621,7 +1621,7 @@ client.rerank(
 <dl>
 <dd>
 
-**model:** `Optional<String>` — The identifier of the model to use, eg `rerank-v3.5`.
+**model:** `Optional<String>` — The identifier of one of the available [Rerank models](https://docs.cohere.com/docs/rerank).
     
 </dd>
 </dl>
@@ -1929,7 +1929,7 @@ client.summarize(
 <dl>
 <dd>
 
-**model:** `Optional<String>` — The identifier of the model to generate the summary with. Currently available models are `command` (default), `command-nightly` (experimental), `command-light`, and `command-light-nightly` (experimental). Smaller, "light" models are faster, while larger models will perform better.
+**model:** `Optional<String>` — The identifier of the model to generate the summary with. See the available [Cohere models](https://docs.cohere.com/docs/models). Smaller, "light" models are faster, while larger models will perform better.
     
 </dd>
 </dl>
@@ -2291,7 +2291,7 @@ Safety modes are not yet configurable in combination with `tools` and `documents
 
 **Note**: This parameter is only compatible newer Cohere models, starting with [Command R 08-2024](https://docs.cohere.com/docs/command-r#august-2024-release) and [Command R+ 08-2024](https://docs.cohere.com/docs/command-r-plus#august-2024-release).
 
-**Note**: `command-r7b-12-2024` and newer models only support `"CONTEXTUAL"` and `"STRICT"` modes.
+**Note**: [`command-r7b-12-2024`](https://docs.cohere.com/v2/docs/command-r7b) and newer models only support `"CONTEXTUAL"` and `"STRICT"` modes.
     
 </dd>
 </dl>
@@ -2582,7 +2582,7 @@ Safety modes are not yet configurable in combination with `tools` and `documents
 
 **Note**: This parameter is only compatible newer Cohere models, starting with [Command R 08-2024](https://docs.cohere.com/docs/command-r#august-2024-release) and [Command R+ 08-2024](https://docs.cohere.com/docs/command-r-plus#august-2024-release).
 
-**Note**: `command-r7b-12-2024` and newer models only support `"CONTEXTUAL"` and `"STRICT"` modes.
+**Note**: [`command-r7b-12-2024`](https://docs.cohere.com/v2/docs/command-r7b) and newer models only support `"CONTEXTUAL"` and `"STRICT"` modes.
     
 </dd>
 </dl>
@@ -2786,7 +2786,7 @@ client.v2().parse(
 <dl>
 <dd>
 
-**model:** `String` — The name of a compatible Cohere parse model.
+**model:** `String` — The name of a compatible [Cohere Parse model](https://docs.cohere.com/docs/parse).
     
 </dd>
 </dl>
@@ -2936,7 +2936,7 @@ For **Embed v4.0 and newer** models, there is no limit on the number of images p
 
 **outputDimension:** `Optional<Integer>` 
 
-The number of dimensions of the output embedding. This is only available for `embed-v4` and newer models.
+The number of dimensions of the output embedding. This is only available for [`embed-v4`](https://docs.cohere.com/docs/cohere-embed) and newer models.
 For supported dimensions, please refer to the [Embed models](https://docs.cohere.com/docs/cohere-embed) page.
     
 </dd>
@@ -3048,7 +3048,7 @@ client.v2().rerank(
 <dl>
 <dd>
 
-**model:** `String` — The identifier of the model to use, eg `rerank-v5.0-pro`.
+**model:** `String` — The identifier of one of the available [Rerank models](https://docs.cohere.com/docs/rerank).
     
 </dd>
 </dl>
@@ -3462,16 +3462,7 @@ client.embedJobs().create(
 <dl>
 <dd>
 
-**model:** `String` 
-
-ID of the embedding model.
-
-Available models and corresponding embedding dimensions:
-
-- `embed-english-v3.0` : 1024
-- `embed-multilingual-v3.0` : 1024
-- `embed-english-light-v3.0` : 384
-- `embed-multilingual-light-v3.0` : 384
+**model:** `String` — ID of one of the available [Embedding models](https://docs.cohere.com/docs/cohere-embed).
     
 </dd>
 </dl>
@@ -3776,6 +3767,8 @@ Create a dataset by uploading a file. See ['Dataset Creation'](https://docs.cohe
 
 ```java
 client.datasets().create(
+    new File("path/to/file"),
+    Optional.empty(),
     DatasetsCreateRequest
         .builder()
         .name("name")
@@ -5206,6 +5199,7 @@ Transcribe an audio file.
 
 ```java
 client.audio().transcriptions().create(
+    new File("path/to/file"),
     TranscriptionsCreateRequest
         .builder()
         .model("model")

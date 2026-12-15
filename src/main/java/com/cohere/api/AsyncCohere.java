@@ -4,6 +4,7 @@
 package com.cohere.api;
 
 import com.cohere.api.core.ClientOptions;
+import com.cohere.api.core.CohereHttpResponse;
 import com.cohere.api.core.RequestOptions;
 import com.cohere.api.core.Suppliers;
 import com.cohere.api.requests.ChatRequest;
@@ -38,7 +39,7 @@ import com.cohere.api.types.TokenizeResponse;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
-public class AsyncCohere {
+public class AsyncCohere implements AutoCloseable {
     protected final ClientOptions clientOptions;
 
     private final AsyncRawCohere rawClient;
@@ -84,7 +85,15 @@ public class AsyncCohere {
      * <p>To learn how to use the Chat API and RAG follow our <a href="https://docs.cohere.com/docs/chat-api">Text Generation guides</a>.</p>
      */
     public CompletableFuture<Iterable<StreamedChatResponse>> chatStream(ChatStreamRequest request) {
-        return this.rawClient.chatStream(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Iterable<StreamedChatResponse>>> rawFuture =
+                this.rawClient.chatStream(request);
+        CompletableFuture<Iterable<StreamedChatResponse>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -93,7 +102,15 @@ public class AsyncCohere {
      */
     public CompletableFuture<Iterable<StreamedChatResponse>> chatStream(
             ChatStreamRequest request, RequestOptions requestOptions) {
-        return this.rawClient.chatStream(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Iterable<StreamedChatResponse>>> rawFuture =
+                this.rawClient.chatStream(request, requestOptions);
+        CompletableFuture<Iterable<StreamedChatResponse>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -101,7 +118,14 @@ public class AsyncCohere {
      * To learn how to use the Chat API and RAG follow our <a href="https://docs.cohere.com/docs/chat-api">Text Generation guides</a>.
      */
     public CompletableFuture<NonStreamedChatResponse> chat(ChatRequest request) {
-        return this.rawClient.chat(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<NonStreamedChatResponse>> rawFuture = this.rawClient.chat(request);
+        CompletableFuture<NonStreamedChatResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -109,7 +133,15 @@ public class AsyncCohere {
      * To learn how to use the Chat API and RAG follow our <a href="https://docs.cohere.com/docs/chat-api">Text Generation guides</a>.
      */
     public CompletableFuture<NonStreamedChatResponse> chat(ChatRequest request, RequestOptions requestOptions) {
-        return this.rawClient.chat(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<NonStreamedChatResponse>> rawFuture =
+                this.rawClient.chat(request, requestOptions);
+        CompletableFuture<NonStreamedChatResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -119,7 +151,15 @@ public class AsyncCohere {
      * Generates realistic text conditioned on a given input.</p>
      */
     public CompletableFuture<Iterable<GenerateStreamedResponse>> generateStream(GenerateStreamRequest request) {
-        return this.rawClient.generateStream(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Iterable<GenerateStreamedResponse>>> rawFuture =
+                this.rawClient.generateStream(request);
+        CompletableFuture<Iterable<GenerateStreamedResponse>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -130,7 +170,15 @@ public class AsyncCohere {
      */
     public CompletableFuture<Iterable<GenerateStreamedResponse>> generateStream(
             GenerateStreamRequest request, RequestOptions requestOptions) {
-        return this.rawClient.generateStream(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Iterable<GenerateStreamedResponse>>> rawFuture =
+                this.rawClient.generateStream(request, requestOptions);
+        CompletableFuture<Iterable<GenerateStreamedResponse>> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -140,7 +188,14 @@ public class AsyncCohere {
      * Generates realistic text conditioned on a given input.</p>
      */
     public CompletableFuture<Generation> generate(GenerateRequest request) {
-        return this.rawClient.generate(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Generation>> rawFuture = this.rawClient.generate(request);
+        CompletableFuture<Generation> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -150,7 +205,14 @@ public class AsyncCohere {
      * Generates realistic text conditioned on a given input.</p>
      */
     public CompletableFuture<Generation> generate(GenerateRequest request, RequestOptions requestOptions) {
-        return this.rawClient.generate(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<Generation>> rawFuture = this.rawClient.generate(request, requestOptions);
+        CompletableFuture<Generation> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -159,7 +221,14 @@ public class AsyncCohere {
      * <p>If you want to learn more how to use the embedding model, have a look at the <a href="https://docs.cohere.com/docs/semantic-search">Semantic Search Guide</a>.</p>
      */
     public CompletableFuture<EmbedResponse> embed() {
-        return this.rawClient.embed().thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<EmbedResponse>> rawFuture = this.rawClient.embed();
+        CompletableFuture<EmbedResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -168,7 +237,14 @@ public class AsyncCohere {
      * <p>If you want to learn more how to use the embedding model, have a look at the <a href="https://docs.cohere.com/docs/semantic-search">Semantic Search Guide</a>.</p>
      */
     public CompletableFuture<EmbedResponse> embed(RequestOptions requestOptions) {
-        return this.rawClient.embed(requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<EmbedResponse>> rawFuture = this.rawClient.embed(requestOptions);
+        CompletableFuture<EmbedResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -177,7 +253,14 @@ public class AsyncCohere {
      * <p>If you want to learn more how to use the embedding model, have a look at the <a href="https://docs.cohere.com/docs/semantic-search">Semantic Search Guide</a>.</p>
      */
     public CompletableFuture<EmbedResponse> embed(EmbedRequest request) {
-        return this.rawClient.embed(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<EmbedResponse>> rawFuture = this.rawClient.embed(request);
+        CompletableFuture<EmbedResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -186,21 +269,43 @@ public class AsyncCohere {
      * <p>If you want to learn more how to use the embedding model, have a look at the <a href="https://docs.cohere.com/docs/semantic-search">Semantic Search Guide</a>.</p>
      */
     public CompletableFuture<EmbedResponse> embed(EmbedRequest request, RequestOptions requestOptions) {
-        return this.rawClient.embed(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<EmbedResponse>> rawFuture = this.rawClient.embed(request, requestOptions);
+        CompletableFuture<EmbedResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * This endpoint takes in a query and a list of texts and produces an ordered array with each text assigned a relevance score.
      */
     public CompletableFuture<RerankResponse> rerank(RerankRequest request) {
-        return this.rawClient.rerank(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<RerankResponse>> rawFuture = this.rawClient.rerank(request);
+        CompletableFuture<RerankResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * This endpoint takes in a query and a list of texts and produces an ordered array with each text assigned a relevance score.
      */
     public CompletableFuture<RerankResponse> rerank(RerankRequest request, RequestOptions requestOptions) {
-        return this.rawClient.rerank(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<RerankResponse>> rawFuture =
+                this.rawClient.rerank(request, requestOptions);
+        CompletableFuture<RerankResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -208,7 +313,14 @@ public class AsyncCohere {
      * Note: <a href="https://docs.cohere.com/docs/classify-fine-tuning">Fine-tuned models</a> trained on classification examples don't require the <code>examples</code> parameter to be passed in explicitly.
      */
     public CompletableFuture<ClassifyResponse> classify(ClassifyRequest request) {
-        return this.rawClient.classify(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ClassifyResponse>> rawFuture = this.rawClient.classify(request);
+        CompletableFuture<ClassifyResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -216,7 +328,15 @@ public class AsyncCohere {
      * Note: <a href="https://docs.cohere.com/docs/classify-fine-tuning">Fine-tuned models</a> trained on classification examples don't require the <code>examples</code> parameter to be passed in explicitly.
      */
     public CompletableFuture<ClassifyResponse> classify(ClassifyRequest request, RequestOptions requestOptions) {
-        return this.rawClient.classify(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<ClassifyResponse>> rawFuture =
+                this.rawClient.classify(request, requestOptions);
+        CompletableFuture<ClassifyResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -226,7 +346,14 @@ public class AsyncCohere {
      * Generates a summary in English for a given text.</p>
      */
     public CompletableFuture<SummarizeResponse> summarize(SummarizeRequest request) {
-        return this.rawClient.summarize(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<SummarizeResponse>> rawFuture = this.rawClient.summarize(request);
+        CompletableFuture<SummarizeResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
@@ -236,49 +363,102 @@ public class AsyncCohere {
      * Generates a summary in English for a given text.</p>
      */
     public CompletableFuture<SummarizeResponse> summarize(SummarizeRequest request, RequestOptions requestOptions) {
-        return this.rawClient.summarize(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<SummarizeResponse>> rawFuture =
+                this.rawClient.summarize(request, requestOptions);
+        CompletableFuture<SummarizeResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * This endpoint splits input text into smaller units called tokens using byte-pair encoding (BPE). To learn more about tokenization and byte pair encoding, see the tokens page.
      */
     public CompletableFuture<TokenizeResponse> tokenize(TokenizeRequest request) {
-        return this.rawClient.tokenize(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<TokenizeResponse>> rawFuture = this.rawClient.tokenize(request);
+        CompletableFuture<TokenizeResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * This endpoint splits input text into smaller units called tokens using byte-pair encoding (BPE). To learn more about tokenization and byte pair encoding, see the tokens page.
      */
     public CompletableFuture<TokenizeResponse> tokenize(TokenizeRequest request, RequestOptions requestOptions) {
-        return this.rawClient.tokenize(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<TokenizeResponse>> rawFuture =
+                this.rawClient.tokenize(request, requestOptions);
+        CompletableFuture<TokenizeResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * This endpoint takes tokens using byte-pair encoding and returns their text representation. To learn more about tokenization and byte pair encoding, see the tokens page.
      */
     public CompletableFuture<DetokenizeResponse> detokenize(DetokenizeRequest request) {
-        return this.rawClient.detokenize(request).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<DetokenizeResponse>> rawFuture = this.rawClient.detokenize(request);
+        CompletableFuture<DetokenizeResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * This endpoint takes tokens using byte-pair encoding and returns their text representation. To learn more about tokenization and byte pair encoding, see the tokens page.
      */
     public CompletableFuture<DetokenizeResponse> detokenize(DetokenizeRequest request, RequestOptions requestOptions) {
-        return this.rawClient.detokenize(request, requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<DetokenizeResponse>> rawFuture =
+                this.rawClient.detokenize(request, requestOptions);
+        CompletableFuture<DetokenizeResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Checks that the api key in the Authorization header is valid and active
      */
     public CompletableFuture<CheckApiKeyResponse> checkApiKey() {
-        return this.rawClient.checkApiKey().thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<CheckApiKeyResponse>> rawFuture = this.rawClient.checkApiKey();
+        CompletableFuture<CheckApiKeyResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     /**
      * Checks that the api key in the Authorization header is valid and active
      */
     public CompletableFuture<CheckApiKeyResponse> checkApiKey(RequestOptions requestOptions) {
-        return this.rawClient.checkApiKey(requestOptions).thenApply(response -> response.body());
+        CompletableFuture<CohereHttpResponse<CheckApiKeyResponse>> rawFuture =
+                this.rawClient.checkApiKey(requestOptions);
+        CompletableFuture<CheckApiKeyResponse> future = rawFuture.thenApply(response -> response.body());
+        future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+                rawFuture.cancel(true);
+            }
+        });
+        return future;
     }
 
     public AsyncV2Client v2() {
@@ -311,6 +491,16 @@ public class AsyncCohere {
 
     public AsyncAudioClient audio() {
         return this.audioClient.get();
+    }
+
+    /**
+     * Releases resources owned by this client: any WebSocket clients still connected through
+     * it are disconnected first, then the SDK-owned HTTP client is shut down. See
+     * {@code ClientOptions.close()} for what is and is not released.
+     */
+    @Override
+    public void close() {
+        this.clientOptions.close();
     }
 
     public static AsyncCohereBuilder builder() {

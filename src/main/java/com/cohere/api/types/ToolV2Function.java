@@ -135,7 +135,6 @@ public final class ToolV2Function {
 
         private Optional<String> description = Optional.empty();
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -149,7 +148,6 @@ public final class ToolV2Function {
         }
 
         /**
-         * <p>The name of the function.</p>
          * <p>The name of the function.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -218,6 +216,16 @@ public final class ToolV2Function {
         @java.lang.Override
         public ToolV2Function build() {
             return new ToolV2Function(name, description, parameters, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("name")
+                    || key.equalsIgnoreCase("description")
+                    || key.equalsIgnoreCase("parameters")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

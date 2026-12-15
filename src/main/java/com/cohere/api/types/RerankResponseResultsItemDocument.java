@@ -86,7 +86,6 @@ public final class RerankResponseResultsItemDocument {
     public static final class Builder implements TextStage, _FinalStage {
         private String text;
 
-        @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
@@ -98,7 +97,6 @@ public final class RerankResponseResultsItemDocument {
         }
 
         /**
-         * <p>The text of the document to rerank</p>
          * <p>The text of the document to rerank</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -112,6 +110,14 @@ public final class RerankResponseResultsItemDocument {
         @java.lang.Override
         public RerankResponseResultsItemDocument build() {
             return new RerankResponseResultsItemDocument(text, additionalProperties);
+        }
+
+        @JsonAnySetter
+        private void putAdditionalPropertyFromJson(String key, Object value) {
+            if (key.equalsIgnoreCase("text")) {
+                return;
+            }
+            this.additionalProperties.put(key, value);
         }
 
         @java.lang.Override

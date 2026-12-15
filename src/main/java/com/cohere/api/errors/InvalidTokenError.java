@@ -4,20 +4,21 @@
 package com.cohere.api.errors;
 
 import com.cohere.api.core.CohereApiException;
+import com.cohere.api.types.ForbiddenErrorBody;
 import okhttp3.Response;
 
 public final class InvalidTokenError extends CohereApiException {
     /**
      * The body of the response that triggered the exception.
      */
-    private final Object body;
+    private final ForbiddenErrorBody body;
 
-    public InvalidTokenError(Object body) {
+    public InvalidTokenError(ForbiddenErrorBody body) {
         super("InvalidTokenError", 498, body);
         this.body = body;
     }
 
-    public InvalidTokenError(Object body, Response rawResponse) {
+    public InvalidTokenError(ForbiddenErrorBody body, Response rawResponse) {
         super("InvalidTokenError", 498, body, rawResponse);
         this.body = body;
     }
@@ -26,7 +27,7 @@ public final class InvalidTokenError extends CohereApiException {
      * @return the body
      */
     @java.lang.Override
-    public Object body() {
+    public ForbiddenErrorBody body() {
         return this.body;
     }
 }
